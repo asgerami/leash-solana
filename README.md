@@ -21,6 +21,8 @@ call `agent_pay`, and cannot raise its own limits.
 
 Built for the Dev3Pack Hackathon 2026 (Addis Ababa Build Station). Runs on devnet.
 
+**Devnet program:** [`9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`](https://explorer.solana.com/address/9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9?cluster=devnet)
+
 ## How it fits together
 
 ```
@@ -75,7 +77,7 @@ To run the agent demo, follow [`DEMO.md`](DEMO.md).
 
 - Program, SDK, dashboard and demo agent: done and tested (28 TypeScript tests, 4 Rust unit
   tests, plus a browser run of the dashboard).
-- Devnet deploy: next (`./scripts/deploy-devnet.sh`).
+- Deployed to devnet (program id above).
 
 ## Roadmap
 

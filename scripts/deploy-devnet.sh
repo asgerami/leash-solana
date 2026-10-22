@@ -17,7 +17,7 @@ PROGRAM_ID=$(solana address -k "$PROGRAM_KEYPAIR")
 DECLARED_ID=$(grep -oP 'declare_id!\("\K[^"]+' programs/leash/src/lib.rs)
 if [[ "$PROGRAM_ID" != "$DECLARED_ID" ]]; then
   echo "Program keypair is $PROGRAM_ID but lib.rs declares $DECLARED_ID." >&2
-  echo "Pass the right program keypair, or run 'anchor keys sync' for a brand-new address." >&2
+  echo "Pass the team's program keypair (leash-program-keypair.json). Don't run 'anchor keys sync'." >&2
   exit 1
 fi
 
@@ -25,8 +25,13 @@ echo "Deployer: $(solana address -k "$DEPLOYER") ($(solana balance -k "$DEPLOYER
 echo "Program:  $PROGRAM_ID"
 
 anchor build
+# --use-rpc: send the upload through the RPC endpoint instead of straight to validators
+# (direct QUIC connections are often blocked on cloud machines and some networks).
+# --max-sign-attempts: retry chunks that the free public RPC drops.
 solana program deploy target/deploy/leash.so \
   --url devnet \
+  --use-rpc \
+  --max-sign-attempts 50 \
   --keypair "$DEPLOYER" \
   --program-id "$PROGRAM_KEYPAIR" \
   --upgrade-authority "$DEPLOYER"
