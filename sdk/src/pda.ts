@@ -2,6 +2,7 @@
 // compute it without asking the chain. The seeds match SPEC.md.
 
 import { BN } from "@anchor-lang/core";
+import { Buffer } from "buffer";
 import { PublicKey } from "@solana/web3.js";
 import {
   LEASH_PROGRAM_ID,

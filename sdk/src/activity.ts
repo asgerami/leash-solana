@@ -5,7 +5,8 @@
 //   its error code. We decode the instruction (what the agent tried: amount, memo, merchant)
 //   and the error (why the chain said no). This is how the dashboard shows blocked payments.
 
-import { BorshCoder, EventParser, Program } from "@anchor-lang/core";
+import { Buffer } from "buffer";
+import { BorshCoder, EventParser } from "@anchor-lang/core";
 import {
   Connection,
   PublicKey,
