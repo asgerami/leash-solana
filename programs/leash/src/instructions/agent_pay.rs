@@ -142,7 +142,10 @@ pub fn handler(ctx: Context<AgentPay>, amount: u64, memo: String) -> Result<()> 
         pending.amount = amount;
         pending.memo = memo.clone();
         pending.created_at = now;
-        pending.bump = ctx.bumps.pending_payment.ok_or(LeashError::PendingAccountRequired)?;
+        pending.bump = ctx
+            .bumps
+            .pending_payment
+            .ok_or(LeashError::PendingAccountRequired)?;
 
         // The next request gets a fresh PDA address.
         vault.next_payment_id = vault

@@ -130,11 +130,23 @@ mod tests {
     #[test]
     fn rejects_invalid_policies() {
         let mut v = vault(1, 1, 0);
-        assert_eq!(v.set_policy(0, 10, 0), Err(LeashError::InvalidPolicy.into()));
-        assert_eq!(v.set_policy(10, 0, 0), Err(LeashError::InvalidPolicy.into()));
-        assert_eq!(v.set_policy(11, 10, 0), Err(LeashError::InvalidPolicy.into()));
+        assert_eq!(
+            v.set_policy(0, 10, 0),
+            Err(LeashError::InvalidPolicy.into())
+        );
+        assert_eq!(
+            v.set_policy(10, 0, 0),
+            Err(LeashError::InvalidPolicy.into())
+        );
+        assert_eq!(
+            v.set_policy(11, 10, 0),
+            Err(LeashError::InvalidPolicy.into())
+        );
         assert!(v.set_policy(10, 10, 5).is_ok());
-        assert_eq!((v.per_tx_cap, v.daily_cap, v.approval_threshold), (10, 10, 5));
+        assert_eq!(
+            (v.per_tx_cap, v.daily_cap, v.approval_threshold),
+            (10, 10, 5)
+        );
     }
 
     #[test]
@@ -142,7 +154,10 @@ mod tests {
         let mut v = vault(10, 25, 5);
         v.spent_today = 20;
         assert_eq!(v.check_daily_cap(5), Ok(25));
-        assert_eq!(v.check_daily_cap(6), Err(LeashError::ExceedsDailyCap.into()));
+        assert_eq!(
+            v.check_daily_cap(6),
+            Err(LeashError::ExceedsDailyCap.into())
+        );
     }
 
     #[test]
@@ -155,7 +170,10 @@ mod tests {
         // Later the same day: nothing resets.
         v.roll_day(day_one + 3_600);
         assert_eq!(v.spent_today, 25);
-        assert_eq!(v.check_daily_cap(1), Err(LeashError::ExceedsDailyCap.into()));
+        assert_eq!(
+            v.check_daily_cap(1),
+            Err(LeashError::ExceedsDailyCap.into())
+        );
 
         // Next day: the budget is back.
         v.roll_day(day_one + SECONDS_PER_DAY);
