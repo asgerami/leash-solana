@@ -4,7 +4,8 @@
   "license": "MIT",
   "workspaces": [
     "sdk",
-    "app"
+    "app",
+    "agent"
   ],
   "scripts": {
     "test": "anchor test --validator legacy",
@@ -12,7 +13,13 @@
     "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
     "sync-idl": "./scripts/sync-idl.sh",
     "mock-usdc": "tsx scripts/mock-usdc.ts",
-    "deploy:devnet": "./scripts/deploy-devnet.sh"
+    "deploy:devnet": "./scripts/deploy-devnet.sh",
+    "agent:keygen": "yarn --cwd agent keygen",
+    "merchant": "yarn --cwd agent merchant",
+    "agent:demo": "yarn --cwd agent demo",
+    "agent": "yarn --cwd agent agent",
+    "app": "yarn --cwd app dev",
+    "agent:setup": "yarn --cwd agent setup"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.2.1",
