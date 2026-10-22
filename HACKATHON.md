@@ -27,6 +27,8 @@ look like something that can keep growing into a product, not a throwaway demo.
 ## Rules
 
 - The project **must be open source** (MIT, see `LICENSE`).
+  **The GitHub repo is private until the deadline** so the idea is not copied.
+  **Make it public before submitting on 29 Nov 2026** (Settings → Danger Zone → Change visibility).
 - AI-generated code is allowed, but the team must be able to **demo and explain** every part of it.
   Keep the code simple and well commented.
 
