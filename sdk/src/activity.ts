@@ -98,7 +98,7 @@ function toActivityItem(
     events: events.map((e) => ({
       // Normalize to camelCase ("PaymentExecuted" -> "paymentExecuted").
       name: e.name.charAt(0).toLowerCase() + e.name.slice(1),
-      data: e.data as Record<string, unknown>,
+      data: camelKeys(e.data as Record<string, unknown>),
     })),
     error: ok ? null : errorFromTxErr(tx.meta?.err),
   };
@@ -128,17 +128,22 @@ function decodeLeashInstruction(
       if (key) accounts[snakeToCamel(acc.name)] = key;
     });
 
-    const args: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(
-      decoded.data as Record<string, unknown>
-    )) {
-      args[snakeToCamel(k)] = v;
-    }
-    return { name: snakeToCamel(decoded.name), args, accounts };
+    return {
+      name: snakeToCamel(decoded.name),
+      args: camelKeys(decoded.data as Record<string, unknown>),
+      accounts,
+    };
   }
   return null;
 }
 
 function snakeToCamel(s: string): string {
   return s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+}
+
+/** { spent_today: x } -> { spentToday: x } */
+function camelKeys(obj: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) out[snakeToCamel(k)] = v;
+  return out;
 }

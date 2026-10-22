@@ -93,20 +93,21 @@ export class LeashClient {
     return pending.sort((a, b) => a.account.paymentId.cmp(b.account.paymentId));
   }
 
-  /** Token balance of the vault, in base units. */
-  async vaultBalance(vault: PublicKey, mint: PublicKey): Promise<BN> {
-    const ata = getAssociatedTokenAddressSync(
-      mint,
-      vault,
-      true,
-      await this.tokenProgramOf(mint)
-    );
+  /** Token balance of any wallet (or PDA) for `mint`, in base units. 0 if it has no account. */
+  async tokenBalance(owner: PublicKey, mint: PublicKey): Promise<BN> {
+    const tokenProgram = await this.tokenProgramOf(mint);
+    const ata = getAssociatedTokenAddressSync(mint, owner, true, tokenProgram);
     try {
       const { value } = await this.connection.getTokenAccountBalance(ata);
       return new BN(value.amount);
     } catch {
       return new BN(0);
     }
+  }
+
+  /** Token balance held by the vault, in base units. */
+  vaultBalance(vault: PublicKey, mint: PublicKey): Promise<BN> {
+    return this.tokenBalance(vault, mint);
   }
 
   /** Classic SPL Token or Token-2022: whichever program owns the mint account. */

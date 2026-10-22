@@ -1,0 +1,145 @@
+// Turns raw on-chain activity (events, failed transactions) into readable feed rows.
+
+import { BN } from "@anchor-lang/core";
+import { PublicKey } from "@solana/web3.js";
+import { ActivityItem, formatUsdc } from "@leash/sdk";
+import { shortKey } from "./config";
+
+export type RowTone = "paid" | "pending" | "blocked" | "info";
+
+export interface FeedRow {
+  key: string;
+  tone: RowTone;
+  title: string;
+  detail?: string;
+  signature: string;
+  time: number | null;
+}
+
+const usdc = (v: unknown) => `${formatUsdc(v as BN)} USDC`;
+const who = (v: unknown) => shortKey(v as PublicKey);
+
+export function describeActivity(item: ActivityItem): FeedRow[] {
+  const base = { signature: item.signature, time: item.blockTime };
+
+  // A failed transaction: show what was attempted and why the chain said no.
+  if (!item.ok) {
+    const reason = item.error
+      ? `${item.error.name}: ${item.error.message}`
+      : "Transaction failed";
+    if (item.instruction === "agentPay") {
+      const to = item.accounts.merchant
+        ? ` to ${who(item.accounts.merchant)}`
+        : "";
+      const memo = item.args.memo ? ` (“${item.args.memo}”)` : "";
+      return [
+        {
+          ...base,
+          key: item.signature,
+          tone: "blocked",
+          title: `Blocked: agent tried to pay ${usdc(
+            item.args.amount
+          )}${to}${memo}`,
+          detail: reason,
+        },
+      ];
+    }
+    return [
+      {
+        ...base,
+        key: item.signature,
+        tone: "blocked",
+        title: `Rejected: ${item.instruction ?? "unknown instruction"}`,
+        detail: reason,
+      },
+    ];
+  }
+
+  return item.events.map((e, i) => {
+    const d = e.data;
+    const key = `${item.signature}:${i}`;
+    switch (e.name) {
+      case "paymentExecuted":
+        return {
+          ...base,
+          key,
+          tone: "paid" as const,
+          title: `Paid ${usdc(d.amount)} to ${who(d.merchant)}`,
+          detail: `“${d.memo}” · spent today ${usdc(d.spentToday)}`,
+        };
+      case "paymentPending":
+        return {
+          ...base,
+          key,
+          tone: "pending" as const,
+          title: `Approval requested: ${usdc(d.amount)} to ${who(d.merchant)}`,
+          detail: `#${String(d.paymentId)} · “${d.memo}”`,
+        };
+      case "paymentApproved":
+        return {
+          ...base,
+          key,
+          tone: "paid" as const,
+          title: `Approved and paid ${usdc(d.amount)} to ${who(d.merchant)}`,
+          detail: `#${String(d.paymentId)} · “${d.memo}”`,
+        };
+      case "paymentRejected":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: `You rejected ${usdc(d.amount)} to ${who(d.merchant)}`,
+          detail: `#${String(d.paymentId)}`,
+        };
+      case "deposited":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: `Deposited ${usdc(d.amount)}`,
+        };
+      case "withdrawn":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: `Withdrew ${usdc(d.amount)}`,
+        };
+      case "policyUpdated":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: "Rules updated",
+          detail: `per payment ${usdc(d.perTxCap)} · per day ${usdc(
+            d.dailyCap
+          )} · approve above ${usdc(d.approvalThreshold)}`,
+        };
+      case "merchantAdded":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: `Allowed merchant ${who(d.merchant)}`,
+        };
+      case "merchantRemoved":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: `Removed merchant ${who(d.merchant)}`,
+        };
+      case "pauseChanged":
+        return {
+          ...base,
+          key,
+          tone: d.paused ? ("blocked" as const) : ("info" as const),
+          title: d.paused ? "Kill switch on: agent paused" : "Agent resumed",
+        };
+      case "vaultInitialized":
+        return { ...base, key, tone: "info" as const, title: "Vault created" };
+      default:
+        return { ...base, key, tone: "info" as const, title: e.name };
+    }
+  });
+}

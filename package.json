@@ -3,7 +3,8 @@
   "private": true,
   "license": "MIT",
   "workspaces": [
-    "sdk"
+    "sdk",
+    "app"
   ],
   "scripts": {
     "test": "anchor test --validator legacy",
