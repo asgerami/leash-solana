@@ -2,10 +2,14 @@
   "name": "leash",
   "private": true,
   "license": "MIT",
+  "workspaces": [
+    "sdk"
+  ],
   "scripts": {
     "test": "anchor test --validator legacy",
     "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
-    "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check"
+    "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
+    "sync-idl": "./scripts/sync-idl.sh"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.2.1",
