@@ -60,6 +60,11 @@ key files from the build session (`leash-devnet-deployer.json`, `leash-program-k
    # or, with ANTHROPIC_API_KEY set: yarn agent "Buy me an hour of GPU time and the dataset license"
    ```
 
+**On demo day, use a free RPC key** (e.g. Helius or QuickNode free tier): the public devnet
+endpoint rate-limits (`429 Too Many Requests` lines in the terminal). Set it with
+`export RPC_URL=<your devnet RPC URL>` for the agent and merchant, and `NEXT_PUBLIC_RPC_URL` for the
+dashboard.
+
 The daily cap resets at 00:00 UTC. To demo again the same day, raise the daily cap in the
 dashboard or use a fresh vault (a different owner wallet).
 

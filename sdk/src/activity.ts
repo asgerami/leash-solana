@@ -42,6 +42,9 @@ export interface ActivityItem {
 
 const coder = new BorshCoder(idl as Leash);
 
+/** Decoded transactions by signature, shared by every fetchActivity call in this process. */
+const cache = new Map<string, ActivityItem>();
+
 /** Most recent first. `limit` caps the number of transactions fetched. */
 export async function fetchActivity(
   connection: Connection,
@@ -58,10 +61,12 @@ export async function fetchActivity(
     "confirmed"
   );
 
-  const items: ActivityItem[] = [];
+  // Confirmed transactions never change, so each one is fetched only once. After the first
+  // load, a refresh costs one getSignaturesForAddress call plus the new transactions.
+  const missing = signatures.filter((s) => !cache.has(s.signature));
   // Small batches keep free public RPCs happy.
-  for (let i = 0; i < signatures.length; i += 10) {
-    const batch = signatures.slice(i, i + 10);
+  for (let i = 0; i < missing.length; i += 10) {
+    const batch = missing.slice(i, i + 10);
     const txs = await Promise.all(
       batch.map((s) =>
         connection.getTransaction(s.signature, {
@@ -71,10 +76,16 @@ export async function fetchActivity(
       )
     );
     txs.forEach((tx, j) => {
-      if (tx)
-        items.push(toActivityItem(batch[j].signature, tx, programId, parser));
+      if (tx) {
+        const sig = batch[j].signature;
+        cache.set(sig, toActivityItem(sig, tx, programId, parser));
+      }
     });
   }
+
+  const items = signatures
+    .map((s) => cache.get(s.signature))
+    .filter((item): item is ActivityItem => item !== undefined);
   return items;
 }
 

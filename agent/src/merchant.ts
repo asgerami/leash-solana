@@ -87,7 +87,8 @@ async function readJson(
 
 /** True if `vault` paid this merchant `order.amount` with memo = order id (read from the chain). */
 async function isPaid(vault: PublicKey, order: Order): Promise<boolean> {
-  const activity = await fetchActivity(connection(), vault, 25);
+  // The payment was just made, so the 10 most recent vault transactions are enough.
+  const activity = await fetchActivity(connection(), vault, 10);
   return activity.some((tx) =>
     tx.events.some((e) => {
       if (e.name !== "paymentExecuted" && e.name !== "paymentApproved")
