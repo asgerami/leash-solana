@@ -28,5 +28,7 @@ body {
   background-color: rgb(255 255 255 / 0.08);
   border-radius: 0.5rem;
   height: 2.5rem;
+  padding: 0 0.875rem;
   font-size: 0.875rem;
+  white-space: nowrap;
 }
