@@ -197,13 +197,32 @@ error code. The dashboard shows blocked attempts by reading the vault's signatur
 (`getSignaturesForAddress`) and decoding the error of failed ones (for example
 `6007 ExceedsDailyCap`). This keeps the rule simple: a blocked payment changes nothing.
 
+By default an RPC node simulates a transaction first and refuses to send one that will fail,
+so a blocked attempt would never reach the chain. The demo agent therefore pays with
+`agentPay(..., { recordOnChain: true })` from `@leash/sdk`, which skips that simulation: the
+failed transaction lands on-chain (costing only the ~0.000005 SOL fee) and the owner sees it.
+Skipping simulation never weakens the rules: the program checks everything either way.
+
+## Off-chain pieces (not trusted for security)
+
+- **`@leash/sdk`** (`sdk/`): fills in accounts, passes `pending_payment` only when the amount is
+  above the threshold, decodes errors and rebuilds activity from transactions.
+- **Dashboard** (`app/`): the owner's UI. It signs owner instructions with the owner's wallet.
+- **Mock merchant** (`agent/src/merchant.ts`): answers `402 Payment Required` with an invoice
+  (`pay_to`, amount, `memo` = order id). Before delivering, it reads the vault's recent
+  transactions and looks for a `PaymentExecuted` or `PaymentApproved` event paying it at least
+  the invoiced amount with that memo.
+- **Demo agent** (`agent/`): tools `get_budget`, `browse_catalog`, `create_order`, `pay`,
+  `confirm_order`. `pay` accepts any recipient and amount on purpose: Leash is what stops it.
+
 ## Demo flow
 
 1. **Setup (owner).** Create a vault with `per_tx_cap = 10 USDC`, `daily_cap = 25 USDC`,
    `approval_threshold = 5 USDC`, and an agent key. Deposit 100 devnet USDC. Allowlist the mock
-   merchant "GPU Rentals".
-2. **Normal purchase (agent).** The agent buys a 3 USDC item from GPU Rentals: `agent_pay`
-   succeeds, `PaymentExecuted` shows up in the dashboard spend log.
+   merchant "Compute Market".
+2. **Normal purchase (agent).** The agent orders 1 GPU hour (3 USDC). The merchant answers
+   `402 Payment Required`; `agent_pay` succeeds, the merchant verifies the payment on-chain and
+   delivers, and `PaymentExecuted` shows up in the dashboard activity.
 3. **Needs approval (agent).** The agent buys an 8 USDC item: above the threshold, so a
    `PendingPayment` appears in the dashboard. The owner taps approve and the merchant is paid.
 4. **The chain says no.**
@@ -216,11 +235,13 @@ error code. The dashboard shows blocked attempts by reading the vault's signatur
 5. **Kill switch.** The owner hits pause. Every agent payment now fails with `VaultPaused`.
    The owner withdraws the remaining funds (allowed while paused).
 
+`yarn agent:demo` plays steps 2-4 (see `DEMO.md` for the full script and setup).
+
 ## Future work (not in the program yet)
 
 - Rotate the agent key without recreating the vault.
 - Multiple agents per owner (add an agent or id to the vault seeds).
 - Per-merchant caps and expiring allowlist entries.
 - Expiry for pending payments.
-- x402 integration: the agent pays HTTP 402 invoices through `agent_pay`, using the memo for
-  the invoice id.
+- Full x402 support: the demo merchant uses an x402-style 402 invoice with the order id as memo;
+  next is speaking the x402 protocol itself, so any x402 merchant can be paid through Leash.
