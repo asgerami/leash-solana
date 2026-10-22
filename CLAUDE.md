@@ -33,4 +33,12 @@
 - Build: `anchor build`
 - Test: `anchor test --validator legacy` (uses `solana-test-validator`; Surfpool is not required).
   `yarn test` runs the same thing.
+- If `anchor test` says "rpc port 8899 is already in use" but nothing is running (happens in
+  containers without IPv6), use `./scripts/test-local.sh`: it starts the validator itself.
 - Rust unit tests for pure policy logic: `cargo test -p leash`.
+- The program keypair (`target/deploy/leash-keypair.json`) is not committed. A fresh checkout
+  generates a new program id: run `anchor keys sync` and rebuild. Keep the devnet deploy
+  keypair safe once the program is deployed.
+- In cloud containers, `avm install` may fail on attestation; `avm install 1.2.1 --from-source`
+  works. If `avm` tries to install a different Solana version, call `~/.avm/bin/anchor-1.2.1`
+  directly instead of the `anchor` proxy.
