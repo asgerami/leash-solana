@@ -46,9 +46,11 @@
 - Agent demo: see `DEMO.md`. Keys live in `agent/.keys/` (git-ignored); never commit keypairs.
 - Devnet deploy: `./scripts/deploy-devnet.sh <deployer-keypair.json> [program-keypair.json]`.
   The deployer and program keypairs are kept by the team outside the repo.
-- The program keypair (`target/deploy/leash-keypair.json`) is not committed. A fresh checkout
-  generates a new program id: run `anchor keys sync` and rebuild. Keep the devnet deploy
-  keypair safe once the program is deployed.
+- The program id is fixed: `9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`. Its keypair is not
+  committed. On a fresh checkout, copy the team's `leash-program-keypair.json` to
+  `target/deploy/leash-keypair.json` before deploying. Do **not** run `anchor keys sync`
+  (it would replace the id). Without that keypair, build with `anchor build --ignore-keys` and
+  test with `./scripts/test-local.sh` (it loads the program at the declared id).
 - In cloud containers, `avm install` may fail on attestation; `avm install 1.2.1 --from-source`
   works. If `avm` tries to install a different Solana version, call `~/.avm/bin/anchor-1.2.1`
   directly instead of the `anchor` proxy.

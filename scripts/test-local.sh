@@ -8,8 +8,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-anchor build
-PROGRAM_ID=$(solana address -k target/deploy/leash-keypair.json)
+# --ignore-keys: tests don't need the real program keypair; the program is loaded below at
+# the address declared in lib.rs, whatever keypair is in target/deploy.
+anchor build --ignore-keys
+PROGRAM_ID=$(grep -oP 'declare_id!\("\K[^"]+' programs/leash/src/lib.rs)
 LEDGER=$(mktemp -d)
 
 solana-test-validator --reset --quiet --ledger "$LEDGER" \
