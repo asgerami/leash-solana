@@ -140,7 +140,7 @@ function ApprovalBar({ count }: { count: number }) {
   return (
     <a
       href="#approvals"
-      className="fixed inset-x-4 bottom-4 z-40 flex animate-rise items-center justify-between gap-3 rounded-2xl border border-warn/50 bg-surface px-4 py-3 shadow-lift lg:hidden"
+      className="fixed inset-x-4 bottom-4 z-40 enter-up flex items-center justify-between gap-3 rounded-2xl border border-warn/50 bg-surface px-4 py-3 shadow-lift lg:hidden"
     >
       <span className="flex items-center gap-2 text-[13px] font-medium">
         <Clock3 className="h-4 w-4 text-warn" />

@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 /*
- * Leash design tokens. Light, editorial fintech: warm paper, ink type, one cobalt accent.
+ * Leash design tokens. Light, bank-grade: cool paper, blue-black ink, one cobalt accent.
  * Green / amber / red are reserved for payment status (paid / waiting / blocked) and always
  * come with an icon and a label.
  */
 @theme {
   /* Surfaces and ink */
-  --color-paper: #f6f5f1;
+  --color-paper: #f3f4f6;
   --color-surface: #ffffff;
-  --color-sunken: #efeee9;
-  --color-ink: #0b0b0c;
-  --color-ink-2: #4d4c47;
-  --color-ink-3: #8a8983;
-  --color-line: #e4e2db;
-  --color-line-strong: #d3d1c8;
+  --color-sunken: #eceef2;
+  --color-ink: #0f1222;
+  --color-ink-2: #464b5c;
+  --color-ink-3: #7f8597;
+  --color-line: #e2e5ea;
+  --color-line-strong: #cfd3db;
 
   /* Brand accent (cobalt) and its light step, used for the spend meter track */
   --color-accent: #2a3cff;
@@ -33,18 +33,25 @@
   --color-bad-soft: #fbe9e9;
 
   /* The agent console (the agent's world is dark) */
-  --color-console: #0e0f12;
-  --color-console-line: #23252b;
+  --color-console: #0d1020;
+  --color-console-line: #22263a;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
 
-  --shadow-card: 0 1px 0 rgb(11 11 12 / 0.04), 0 1px 3px rgb(11 11 12 / 0.04);
-  --shadow-lift: 0 1px 0 rgb(11 11 12 / 0.04),
-    0 12px 32px -12px rgb(11 11 12 / 0.18);
+  --shadow-card: 0 1px 0 rgb(15 18 34 / 0.04), 0 1px 3px rgb(15 18 34 / 0.04);
+  --shadow-lift: 0 1px 0 rgb(15 18 34 / 0.04),
+    0 12px 32px -12px rgb(15 18 34 / 0.2);
 
-  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Strong custom curves (Emil Kowalski): built-in CSS easings are too weak. Overriding the
+     defaults means Tailwind's ease-out / ease-in-out utilities use them too. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* UI entrances stay under 300ms; the marketing hero gets the slower, one-off reveal. */
+  --animate-rise: rise 0.26s var(--ease-out) both;
+  --animate-hero: rise 0.7s var(--ease-out) both;
   --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
 }
 
@@ -92,12 +99,43 @@ body {
   background: var(--color-accent-soft);
 }
 
+/*
+ * Elements that slide in when they appear (toasts, the approval bar). A transition with
+ * @starting-style is interruptible, unlike a keyframe animation.
+ */
+.enter-up {
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform 0.25s var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Reduced motion: no movement, but keep gentle fades that help comprehension. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-hero {
+    animation-name: fade;
+  }
+  .animate-pulse-dot {
+    animation: none;
+  }
+  .enter-up {
+    @starting-style {
+      transform: none;
+    }
+  }
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    transition-property: opacity, color, background-color, border-color !important;
   }
 }
 
@@ -113,8 +151,18 @@ body {
   font-weight: 500 !important;
   white-space: nowrap;
 }
-.wallet-adapter-button-trigger:hover {
-  background: #2a2a2e !important;
+.wallet-adapter-button-trigger {
+  transition:
+    transform 0.15s var(--ease-out),
+    background-color 0.15s ease !important;
+}
+.wallet-adapter-button-trigger:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wallet-adapter-button-trigger:hover {
+    background: #262b45 !important;
+  }
 }
 .wallet-adapter-modal-wrapper {
   font-family: var(--font-sans) !important;

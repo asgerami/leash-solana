@@ -27,7 +27,7 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 export function Logo({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#0b0b0c" />
+      <rect width="32" height="32" rx="9" fill="#0f1222" />
       <circle
         cx="13"
         cy="19"
@@ -95,7 +95,7 @@ export function Card({
 type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#2a2a2e]",
+  primary: "bg-ink text-white hover:bg-[#262a3d]",
   accent: "bg-accent text-white hover:bg-accent-ink",
   secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
@@ -114,7 +114,9 @@ export function Button({
   return (
     <button
       className={cx(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-medium transition-colors",
+        // Exact properties only (never "all"); a quick 0.97 press so the button feels physical.
+        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-medium",
+        "transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         "disabled:cursor-not-allowed disabled:opacity-40",
         size === "sm" && "h-8 px-3 text-[13px]",
@@ -197,7 +199,7 @@ const STATUS: Record<
   active: {
     label: "Active",
     className: "bg-good-soft text-good-ink",
-    icon: <Radio className="h-3.5 w-3.5 animate-pulse-dot text-good" />,
+    icon: <Radio className="h-3.5 w-3.5 text-good" />,
   },
   paused: {
     label: "Paused",
@@ -273,7 +275,7 @@ export function Address({
   );
 }
 
-/** Small uppercase label above a value. */
+/** Small quiet label above a value (sentence case, no shouting). */
 export function Eyebrow({
   children,
   className,
@@ -284,7 +286,7 @@ export function Eyebrow({
   return (
     <div
       className={cx(
-        "text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3",
+        "text-[12px] font-medium text-ink-3",
         className
       )}
     >

@@ -89,12 +89,16 @@ export function Overview({
             aria-valuemin={0}
             aria-valuemax={100}
           >
+            {/* A full-width bar slid left: moving it with transform stays on the GPU,
+                where animating width would re-run layout on every frame. */}
             <div
               className={cx(
-                "h-full rounded-full transition-[width] duration-700",
+                "h-full w-full rounded-full transition-transform duration-300 ease-out",
                 meter.fill
               )}
-              style={{ width: `${Math.max(pct, pct > 0 ? 2 : 0)}%` }}
+              style={{
+                transform: `translateX(${Math.max(pct, pct > 0 ? 2 : 0) - 100}%)`,
+              }}
             />
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -134,14 +138,14 @@ export function Overview({
             onClick={toggle}
             disabled={!!busy}
             className={cx(
-              "relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50",
+              "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ease-out disabled:opacity-50",
               vault.paused ? "bg-bad" : "bg-good"
             )}
           >
             <span
               className={cx(
-                "absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-[left]",
-                vault.paused ? "left-1" : "left-6"
+                "absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out",
+                vault.paused ? "translate-x-0" : "translate-x-5"
               )}
             />
           </button>
