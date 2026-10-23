@@ -1,34 +1,121 @@
 @import "tailwindcss";
 
-:root {
-  --background: #07090c;
-  --foreground: #e4e4e7;
+/*
+ * Leash design tokens. Light, editorial fintech: warm paper, ink type, one cobalt accent.
+ * Green / amber / red are reserved for payment status (paid / waiting / blocked) and always
+ * come with an icon and a label.
+ */
+@theme {
+  /* Surfaces and ink */
+  --color-paper: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-sunken: #efeee9;
+  --color-ink: #0b0b0c;
+  --color-ink-2: #4d4c47;
+  --color-ink-3: #8a8983;
+  --color-line: #e4e2db;
+  --color-line-strong: #d3d1c8;
+
+  /* Brand accent (cobalt) and its light step, used for the spend meter track */
+  --color-accent: #2a3cff;
+  --color-accent-ink: #1a27c9;
+  --color-accent-soft: #e4e7ff;
+
+  /* Status: icon/fill color, readable text color, and a soft background */
+  --color-good: #0ca30c;
+  --color-good-ink: #006300;
+  --color-good-soft: #e6f6e6;
+  --color-warn: #fab219;
+  --color-warn-ink: #7a5300;
+  --color-warn-soft: #fff4d9;
+  --color-bad: #d03b3b;
+  --color-bad-ink: #a32525;
+  --color-bad-soft: #fbe9e9;
+
+  /* The agent console (the agent's world is dark) */
+  --color-console: #0e0f12;
+  --color-console-line: #23252b;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --shadow-card: 0 1px 0 rgb(11 11 12 / 0.04), 0 1px 3px rgb(11 11 12 / 0.04);
+  --shadow-lift: 0 1px 0 rgb(11 11 12 / 0.04),
+    0 12px 32px -12px rgb(11 11 12 / 0.18);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: radial-gradient(
-      60rem 30rem at 50% -10rem,
-      rgb(16 185 129 / 0.1),
-      transparent
-    ),
-    var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Match the wallet adapter button to the dashboard style. */
+/* Hairline grid used behind the landing hero (Ramp/Linear-style precision). */
+.grid-paper {
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Wallet adapter button, restyled to match. */
 .wallet-adapter-button-trigger {
-  background-color: rgb(255 255 255 / 0.08);
-  border-radius: 0.5rem;
-  height: 2.5rem;
-  padding: 0 0.875rem;
-  font-size: 0.875rem;
+  background: var(--color-ink) !important;
+  color: white !important;
+  border-radius: 999px !important;
+  height: 2.25rem !important;
+  padding: 0 1rem !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
   white-space: nowrap;
+}
+.wallet-adapter-button-trigger:hover {
+  background: #2a2a2e !important;
+}
+.wallet-adapter-modal-wrapper {
+  font-family: var(--font-sans) !important;
 }
