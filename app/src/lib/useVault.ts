@@ -17,7 +17,10 @@ import {
 } from "@leash/sdk";
 import { usePolling } from "./usePolling";
 
-const REFRESH_MS = 8_000;
+// Free public RPCs rate-limit hard (HTTP 429), so refresh gently. Actions refresh immediately.
+const REFRESH_MS = 15_000;
+// How many recent vault transactions the activity feed shows.
+const ACTIVITY_LIMIT = 25;
 
 export interface VaultState {
   vault: VaultAccount;
@@ -78,7 +81,7 @@ export function useVault() {
         connection.getBalance(vault.agent),
         client.fetchMerchants(vaultAddress),
         client.fetchPending(vaultAddress),
-        fetchActivity(connection, vaultAddress, 40),
+        fetchActivity(connection, vaultAddress, ACTIVITY_LIMIT),
       ]);
       setLoaded({
         vault: key,

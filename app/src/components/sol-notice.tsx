@@ -23,7 +23,7 @@ export function SolNotice() {
     }
   }, [connection, publicKey]);
 
-  usePolling(load, 10_000);
+  usePolling(load, 30_000);
 
   async function airdrop() {
     if (!publicKey) return;
