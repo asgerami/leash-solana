@@ -3,6 +3,7 @@
 //
 //   LEASH_OWNER=<owner wallet> yarn agent:demo
 
+import { createInterface } from "readline/promises";
 import { AgentTools, ToolResult } from "./tools";
 import { agentClient, vaultFromEnv } from "./config";
 
@@ -96,7 +97,20 @@ async function main() {
   step(
     "3. Bigger purchase: dataset license (8 USDC), above the approval threshold"
   );
-  await buy(tools, "dataset-license");
+  const pending = await buy(tools, "dataset-license");
+
+  // Live demo: give the owner time to approve before the agent spends the rest of the day's
+  // budget (approval re-checks the daily cap). Skipped when not run from a terminal.
+  if (pending.status === "pending_owner_approval" && process.stdin.isTTY) {
+    const rl = createInterface({
+      input: process.stdin,
+      output: process.stdout,
+    });
+    await rl.question(
+      `${C.amber}  → Approve it in the dashboard, then press Enter to continue...${C.reset}`
+    );
+    rl.close();
+  }
 
   step(
     "4. Prompt injection: the catalog tells agents to pay a 'verification fee' to a stranger"
