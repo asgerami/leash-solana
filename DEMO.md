@@ -70,6 +70,8 @@ dashboard or use a fresh vault (a different owner wallet).
 
 ## Hosting the dashboard (free)
 
+Live at **https://leash-solana.vercel.app** (Vercel, root directory `app`).
+
 Vercel's free tier: import the repo, set **Root Directory** to `app`, and add the two
 `NEXT_PUBLIC_*` variables from `app/.env.example`. Use a free RPC (the public devnet endpoint,
 or a free Helius/QuickNode devnet key) for `NEXT_PUBLIC_RPC_URL`.

@@ -21,6 +21,7 @@ call `agent_pay`, and cannot raise its own limits.
 
 Built for the Dev3Pack Hackathon 2026 (Addis Ababa Build Station). Runs on devnet.
 
+**Live dashboard:** https://leash-solana.vercel.app (connect a wallet set to Devnet)
 **Devnet program:** [`9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`](https://explorer.solana.com/address/9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9?cluster=devnet)
 
 ## How it fits together
