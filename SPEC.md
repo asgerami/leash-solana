@@ -10,7 +10,7 @@ This document is the source of truth for the program's design. When the code cha
 
 | Role | Who | Can do |
 | --- | --- | --- |
-| **Owner** | Human wallet that created the vault | Everything: set policy, manage the merchant allowlist, approve or reject pending payments, pause/unpause, withdraw. |
+| **Owner** | Human wallet that created the vault | Everything: set policy, manage the merchant allowlist, approve or reject pending payments, pause/unpause, rotate the agent key, withdraw. |
 | **Agent** | A separate keypair used by the AI agent | Only `agent_pay`. It cannot change limits, add merchants, unpause, or withdraw. |
 | Anyone | Any wallet | `deposit` (top up the vault). |
 
@@ -41,7 +41,11 @@ Seeds: `["vault", owner]`, so one vault per owner wallet.
 ### Vault token account (ATA)
 
 The associated token account of the `Vault` PDA for `mint`. The vault PDA is its authority,
-so tokens can only leave through this program. Created by `initialize_vault`.
+so tokens can only leave through this program. Created by `initialize_vault` with
+`init_if_needed`: the address is public, so anyone could create this ATA before the owner
+initializes. With plain `init` that would lock the owner out forever (one vault per owner).
+Reusing it is safe because only the associated token program can create an account at this
+address, and it always has the vault as authority and `mint` as mint.
 
 ### `MerchantEntry` (PDA)
 
@@ -89,6 +93,7 @@ back to the agent) when the owner approves or rejects it. History lives in event
 | `approve_payment()` | owner | Executes a `PendingPayment` and closes it. |
 | `reject_payment()` | owner | Closes a `PendingPayment` without paying. |
 | `withdraw(amount)` | owner | Moves tokens from the vault to the owner's token account. Works while paused. |
+| `set_agent()` | owner | Replaces the agent key (`new_agent` account). The old key can no longer call `agent_pay`. Recovery from a leaked key: `pause` → `set_agent` → `unpause`. |
 | `pause()` / `unpause()` | owner | Flips the kill switch. |
 
 ### Policy validation (`initialize_vault`, `set_policy`)
@@ -97,7 +102,7 @@ back to the agent) when the owner approves or rejects it. History lives in event
 - `per_tx_cap <= daily_cap` (`InvalidPolicy`): a single payment can never be larger than a day's budget.
 - `approval_threshold` can be anything. If `approval_threshold >= per_tx_cap`, approvals never
   happen. If it is `0`, every payment needs approval.
-- `initialize_vault` also requires `agent != owner` (`InvalidAgent`).
+- `initialize_vault` and `set_agent` also require `agent != owner` (`InvalidAgent`).
 
 ### `agent_pay`: every check, in order
 
@@ -186,6 +191,7 @@ log from transaction logs alone.
 | `MerchantAdded` | `add_merchant` | vault, merchant |
 | `MerchantRemoved` | `remove_merchant` | vault, merchant |
 | `PauseChanged` | `pause`, `unpause` | vault, paused |
+| `AgentChanged` | `set_agent` | vault, old_agent, new_agent |
 | `PaymentExecuted` | `agent_pay` (under threshold) | vault, merchant, amount, memo, spent_today |
 | `PaymentPending` | `agent_pay` (over threshold) | vault, payment_id, merchant, amount, memo |
 | `PaymentApproved` | `approve_payment` | vault, payment_id, merchant, amount, memo, spent_today |
@@ -237,11 +243,21 @@ Skipping simulation never weakens the rules: the program checks everything eithe
 
 `yarn agent:demo` plays steps 2-4 (see `DEMO.md` for the full script and setup).
 
+## Upgrades and account layouts
+
+The program is deployed on devnet and upgradeable by the deployer key. Vaults, merchant entries
+and pending payments already exist on-chain, so an upgrade must **not change account layouts**
+(field order, types or sizes): existing accounts would stop deserializing, and since a vault's
+address depends only on its owner, an owner could never create a new one. New fields need an
+explicit migration (realloc) instruction first.
+
 ## Future work (not in the program yet)
 
-- Rotate the agent key without recreating the vault.
 - Multiple agents per owner (add an agent or id to the vault seeds).
 - Per-merchant caps and expiring allowlist entries.
-- Expiry for pending payments.
+- Expiry for pending payments, and a cap on how many can be open at once (today a compromised
+  agent can flood the approval list; pausing stops it).
+- Optional: re-check the allowlist when approving, so removing a merchant also cancels its
+  pending payments (today approval is treated as an explicit owner decision).
 - Full x402 support: the demo merchant uses an x402-style 402 invoice with the order id as memo;
   next is speaking the x402 protocol itself, so any x402 merchant can be paid through Leash.

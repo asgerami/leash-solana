@@ -77,6 +77,11 @@ pub mod leash {
         withdraw::handler(ctx, amount)
     }
 
+    /// Owner replaces the agent key (e.g. after it leaked). The old key loses all access.
+    pub fn set_agent(ctx: Context<SetAgent>) -> Result<()> {
+        set_agent::handler(ctx)
+    }
+
     /// Owner turns the kill switch on: every `agent_pay` fails until `unpause`.
     pub fn pause(ctx: Context<SetPaused>) -> Result<()> {
         set_paused::handler(ctx, true)

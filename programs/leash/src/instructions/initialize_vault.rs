@@ -29,8 +29,13 @@ pub struct InitializeVault<'info> {
 
     /// The vault's token account: the vault PDA's ATA for `mint`. Only the vault PDA
     /// (and therefore only this program) can move tokens out of it.
+    ///
+    /// `init_if_needed`, not `init`: anyone can compute this address and create the ATA
+    /// first. With plain `init`, that would make `initialize_vault` fail forever for this
+    /// owner (one vault per owner). Reusing it is safe: only the associated token program can
+    /// create an account at this address, always with the vault as owner and this mint.
     #[account(
-        init,
+        init_if_needed,
         payer = owner,
         associated_token::mint = mint,
         associated_token::authority = vault,

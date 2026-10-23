@@ -10,6 +10,7 @@ import { Program, BN, AnchorError } from "@anchor-lang/core";
 import { Keypair, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import {
   TOKEN_PROGRAM_ID,
+  createAssociatedTokenAccountIdempotent,
   createMint,
   getAccount,
   getAssociatedTokenAddressSync,
@@ -230,6 +231,22 @@ describe("leash", () => {
       );
     });
 
+    it("still initializes if an attacker created the vault's token account first", async () => {
+      // The vault's token account address is public (ATA of the vault PDA). Creating it
+      // early must not lock the owner out of initialize_vault.
+      await createAssociatedTokenAccountIdempotent(
+        connection,
+        attacker,
+        mint,
+        vault,
+        {},
+        TOKEN_PROGRAM_ID,
+        undefined,
+        true // the vault is a PDA, so its key is off the ed25519 curve
+      );
+      expect(await connection.getAccountInfo(vaultTokenAccount)).to.not.be.null;
+    });
+
     it("initializes the vault with the demo policy", async () => {
       await program.methods
         .initializeVault(PER_TX_CAP, DAILY_CAP, APPROVAL_THRESHOLD)
@@ -247,6 +264,16 @@ describe("leash", () => {
       );
       expect(v.paused).to.equal(false);
       expect((await balance(vaultTokenAccount)).toNumber()).to.equal(0);
+    });
+
+    it("cannot be initialized a second time", async () => {
+      await expectError(
+        program.methods
+          .initializeVault(PER_TX_CAP, DAILY_CAP, APPROVAL_THRESHOLD)
+          .accountsPartial(initAccounts())
+          .rpc(),
+        "already in use"
+      );
     });
 
     it("deposits 100 USDC", async () => {
@@ -552,6 +579,27 @@ describe("leash", () => {
       await agentPay(usdc(1));
     });
 
+    it("rotates a leaked agent key: the old key loses access, the new one works", async () => {
+      const newAgent = Keypair.generate();
+      const setAgent = (to: PublicKey, signer: Keypair) =>
+        program.methods
+          .setAgent()
+          .accountsPartial({ owner: signer.publicKey, vault, newAgent: to })
+          .signers([signer])
+          .rpc();
+
+      // The agent cannot hand itself (or anyone) the role, and the owner can't be the agent.
+      await expectError(setAgent(attacker.publicKey, agent), "NotOwner");
+      await expectError(setAgent(owner.publicKey, owner), "InvalidAgent");
+
+      await setAgent(newAgent.publicKey, owner);
+      await expectError(agentPay(usdc(1)), "NotAgent"); // old key: rejected
+      await agentPay(usdc(1), { signer: newAgent }); // new key: works
+
+      // Restore the original agent for the remaining tests.
+      await setAgent(agent.publicKey, owner);
+    });
+
     it("blocks a merchant again after remove_merchant", async () => {
       await program.methods
         .removeMerchant()
@@ -588,8 +636,8 @@ describe("leash", () => {
       expect(
         (await balance(ownerTokenAccount)).sub(before).toString()
       ).to.equal(remaining.toString());
-      // 100 deposited - 3 - 8 - 5 - 5 - 4 - 1 - 1 paid to the merchant = 73 left.
-      expect(remaining.toString()).to.equal(usdc(73).toString());
+      // 100 deposited - 3 - 8 - 5 - 5 - 4 - 1 - 1 - 1 paid to the merchant = 72 left.
+      expect(remaining.toString()).to.equal(usdc(72).toString());
     });
   });
 });

@@ -25,6 +25,9 @@
 - `app/AGENTS.md` (from Next.js): Next 16 differs from older versions; read the docs bundled in
   `node_modules/next/dist/docs/` before changing app code.
 - Every rule enforced in `agent_pay` must have a test, including a test for its rejection.
+- **Never change account layouts** (`Vault`, `MerchantEntry`, `PendingPayment` fields) without a
+  migration: the program is live on devnet and existing accounts would stop deserializing
+  (see SPEC.md, "Upgrades and account layouts").
 - Use custom errors from `errors.rs` (not bare Anchor constraint errors) for anything a user
   or judge will see.
 

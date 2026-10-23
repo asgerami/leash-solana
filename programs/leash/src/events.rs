@@ -47,6 +47,14 @@ pub struct MerchantRemoved {
     pub merchant: Pubkey,
 }
 
+/// The owner replaced the agent key (`set_agent`).
+#[event]
+pub struct AgentChanged {
+    pub vault: Pubkey,
+    pub old_agent: Pubkey,
+    pub new_agent: Pubkey,
+}
+
 #[event]
 pub struct PauseChanged {
     pub vault: Pubkey,
