@@ -157,6 +157,53 @@ export class LeashClient {
       .rpc();
   }
 
+  /**
+   * Creates a vault, deposits into it and allowlists merchants in ONE transaction, so the
+   * owner signs once. Instructions in a transaction run in order, so the deposit can use the
+   * token account that initialize_vault created just before it.
+   */
+  async setupVault(
+    args: { agent: PublicKey; mint: PublicKey } & Policy & {
+        deposit: BN;
+        merchants: PublicKey[];
+      }
+  ): Promise<string> {
+    const tokenProgram = await this.tokenProgramOf(args.mint);
+    const vault = this.vaultOf(this.wallet);
+    const from = await this.ataFor(this.wallet, args.mint);
+
+    const init = await this.program.methods
+      .initializeVault(args.perTxCap, args.dailyCap, args.approvalThreshold)
+      .accountsPartial({
+        owner: this.wallet,
+        agent: args.agent,
+        mint: args.mint,
+        tokenProgram,
+      })
+      .instruction();
+    const deposit = await this.program.methods
+      .deposit(args.deposit)
+      .accountsPartial({
+        depositor: this.wallet,
+        vault,
+        mint: args.mint,
+        depositorTokenAccount: from.address,
+        tokenProgram,
+      })
+      .instruction();
+    const allow = await Promise.all(
+      args.merchants.map((merchant) =>
+        this.program.methods
+          .addMerchant()
+          .accountsPartial({ owner: this.wallet, vault, merchant })
+          .instruction()
+      )
+    );
+
+    const tx = new Transaction().add(init, deposit, ...allow);
+    return this.provider.sendAndConfirm(tx);
+  }
+
   async deposit(vault: PublicKey, amount: BN): Promise<string> {
     const { mint } = await this.mustFetchVault(vault);
     const from = await this.ataFor(this.wallet, mint);
