@@ -3,8 +3,7 @@
 import { ProgramAccount } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import { formatUsdc, LeashClient, PendingPaymentAccount } from "@leash/sdk";
-import { shortKey } from "@/lib/config";
-import { Badge, Button, Card } from "./ui";
+import { Address, Card, Button, cx, StatusPill } from "./ui";
 import type { ActionProps } from "./types";
 
 /** Payments above the approval threshold, waiting for the owner. */
@@ -19,39 +18,63 @@ export function Pending({
   vaultAddress: PublicKey;
   pending: ProgramAccount<PendingPaymentAccount>[];
 } & ActionProps) {
+  const waiting = pending.length > 0;
   return (
     <Card
-      title="Waiting for your approval"
-      subtitle="The agent asked to pay more than your approval threshold."
+      id="approvals"
+      title="Approvals"
+      subtitle={
+        waiting
+          ? "Your agent wants to spend more than your threshold."
+          : "Payments above your threshold will wait here for you."
+      }
       action={
-        pending.length > 0 ? (
-          <Badge tone="amber">{pending.length}</Badge>
+        waiting ? (
+          <StatusPill status="pending" label={`${pending.length} waiting`} />
         ) : undefined
       }
-      className={pending.length > 0 ? "ring-1 ring-amber-500/40" : ""}
+      className={cx(waiting && "border-warn/60 ring-4 ring-warn-soft")}
     >
-      {pending.length === 0 && (
-        <p className="text-sm text-zinc-500">Nothing to approve.</p>
+      {!waiting && (
+        <div className="rounded-xl border border-dashed border-line-strong px-4 py-5 text-center text-[13px] text-ink-3">
+          Nothing to approve.
+        </div>
       )}
       <ul className="space-y-3">
         {pending.map(({ publicKey, account }) => (
-          <li key={publicKey.toBase58()} className="rounded-xl bg-black/20 p-3">
+          <li
+            key={publicKey.toBase58()}
+            className="animate-rise rounded-xl border border-line bg-paper p-4"
+          >
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-lg font-semibold tabular-nums text-white">
-                {formatUsdc(account.amount)} USDC
+              <span className="text-[24px] font-semibold tracking-tight">
+                {formatUsdc(account.amount)}
+                <span className="ml-1 text-[13px] font-medium text-ink-3">
+                  USDC
+                </span>
               </span>
-              <span className="text-xs text-zinc-500">
+              <span className="font-mono text-[11px] text-ink-3">
                 #{account.paymentId.toString()}
               </span>
             </div>
-            <div className="mt-1 text-xs text-zinc-400">
-              to <span className="font-mono">{shortKey(account.merchant)}</span>
-              {account.memo && <> · “{account.memo}”</>} ·{" "}
-              {new Date(
-                account.createdAt.toNumber() * 1000
-              ).toLocaleTimeString()}
+            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-3">
+              to{" "}
+              <Address
+                value={account.merchant.toBase58()}
+                className="text-ink-2"
+              />
+              {account.memo && <span>· “{account.memo}”</span>}
+              <span>
+                ·{" "}
+                {new Date(
+                  account.createdAt.toNumber() * 1000
+                ).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
             </div>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               <Button
                 onClick={() =>
                   run("Approve payment", () =>

@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
+import { KeyRound, RefreshCw } from "lucide-react";
 import { LeashClient, VaultAccount } from "@leash/sdk";
-import { explorerUrl, shortKey } from "@/lib/config";
-import { Button, Card, Input } from "./ui";
+import { DEMO } from "@/lib/demo";
+import { Address, Button, Card, Input } from "./ui";
 import type { ActionProps } from "./types";
 
 /** Shows the agent key and lets the owner replace it, e.g. after it leaked. */
@@ -33,26 +34,29 @@ export function AgentKey({
       await run("Rotate agent key", () =>
         client.setAgent(vaultAddress, newAgent)
       )
-    ) {
+    )
       setAddress("");
-    }
   }
 
   return (
     <Card
       title="Agent key"
-      subtitle="If the agent's key leaks: pause, rotate the key, resume. The old key is locked out on-chain."
+      subtitle="Key leaked? Pause, rotate, resume. The old key is locked out on-chain."
     >
-      <a
-        href={explorerUrl("address", vault.agent.toBase58())}
-        target="_blank"
-        rel="noreferrer"
-        className="mb-3 block rounded-lg bg-black/20 px-3 py-2 font-mono text-sm text-zinc-200 hover:underline"
-        title={vault.agent.toBase58()}
-      >
-        {shortKey(vault.agent)}
-      </a>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2.5 rounded-xl border border-line bg-paper px-3 py-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sunken">
+          <KeyRound className="h-3.5 w-3.5 text-ink-2" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[13px] font-medium">
+            {vault.agent.equals(DEMO.agent)
+              ? "Hosted demo agent"
+              : "Your agent"}
+          </span>
+          <Address value={vault.agent.toBase58()} className="text-ink-3" />
+        </span>
+      </div>
+      <div className="mt-3 flex gap-2">
         <Input
           value={address}
           onChange={(e) => setAddress(e.target.value)}
@@ -63,7 +67,7 @@ export function AgentKey({
           onClick={rotate}
           disabled={!!busy || !address}
         >
-          Rotate
+          <RefreshCw className="h-3.5 w-3.5" /> Rotate
         </Button>
       </div>
     </Card>

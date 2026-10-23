@@ -1,42 +1,55 @@
 "use client";
 
 // "Unleash the agent": the hosted demo agent acts on YOUR vault, and you watch the Leash
-// program decide. Each button is one agent action; "Run the full story" plays the demo
-// script and pauses while a payment waits for your approval.
+// program decide. Each tile is one agent action; "Run the full story" plays the demo script
+// and pauses while a payment waits for your approval.
 
 import { useRef, useState } from "react";
 import { ProgramAccount } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
+import {
+  Bot,
+  Cpu,
+  Database,
+  Play,
+  ShieldAlert,
+  Square,
+  TrendingUp,
+} from "lucide-react";
 import { LeashClient, MerchantEntryAccount, VaultAccount } from "@leash/sdk";
 import { explorerUrl } from "@/lib/config";
 import { AgentResult, DEMO, DEMO_STEPS, DemoStep } from "@/lib/demo";
 import { checkOrder, runAgentStep } from "@/lib/demoApi";
-import { Badge, Button, Card } from "./ui";
+import { AgentConsole, ConsoleLine } from "./agent-console";
+import { Button, Card, cx, StatusPill } from "./ui";
 import type { ActionProps } from "./types";
-
-interface LogLine {
-  id: number;
-  tone: "paid" | "pending" | "blocked" | "info";
-  text: string;
-  detail?: string;
-  signature?: string;
-}
-
-const TONE: Record<LogLine["tone"], string> = {
-  paid: "text-emerald-300",
-  pending: "text-amber-300",
-  blocked: "text-red-300",
-  info: "text-zinc-400",
-};
-const ICON: Record<LogLine["tone"], string> = {
-  paid: "✔",
-  pending: "⏳",
-  blocked: "✖",
-  info: "›",
-};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let nextId = 1;
+
+/** What each tile does and what the chain should answer. */
+const TILES: {
+  step: DemoStep;
+  icon: React.ReactNode;
+  expect: "paid" | "pending" | "blocked";
+}[] = [
+  { step: "gpu-hour", icon: <Cpu className="h-4 w-4" />, expect: "paid" },
+  {
+    step: "dataset",
+    icon: <Database className="h-4 w-4" />,
+    expect: "pending",
+  },
+  {
+    step: "injection",
+    icon: <ShieldAlert className="h-4 w-4" />,
+    expect: "blocked",
+  },
+  {
+    step: "cluster",
+    icon: <TrendingUp className="h-4 w-4" />,
+    expect: "blocked",
+  },
+];
 
 export function Playground({
   client,
@@ -53,7 +66,7 @@ export function Playground({
   merchants: ProgramAccount<MerchantEntryAccount>[];
   refresh: () => Promise<void>;
 } & ActionProps) {
-  const [log, setLog] = useState<LogLine[]>([]);
+  const [log, setLog] = useState<ConsoleLine[]>([]);
   const [running, setRunning] = useState(false);
   const stopped = useRef(false);
   const owner = client.wallet;
@@ -63,19 +76,19 @@ export function Playground({
     m.account.merchant.equals(DEMO.merchant)
   );
 
-  const add = (line: Omit<LogLine, "id">) =>
+  const add = (line: Omit<ConsoleLine, "id">) =>
     setLog((l) => [...l, { ...line, id: nextId++ }]);
 
   /** One agent action. Returns the result so the full story can react to it. */
   async function step(s: DemoStep): Promise<AgentResult | null> {
-    add({ tone: "info", text: `Agent: ${DEMO_STEPS[s].label}` });
+    add({ tone: "agent", text: DEMO_STEPS[s].command });
     try {
       const r = await runAgentStep(owner, s);
       add({
         tone: r.status === "error" ? "blocked" : r.status,
         text: r.message,
         detail: r.reason,
-        signature: r.signature,
+        href: r.signature ? explorerUrl("tx", r.signature) : undefined,
       });
       await refresh();
       return r;
@@ -89,8 +102,11 @@ export function Playground({
   async function waitForOwner(orderId: string, paymentId: number) {
     add({
       tone: "pending",
-      text: "Waiting for you: approve or reject it in “Waiting for your approval”.",
+      text: "Waiting for you → approve or reject it under Approvals",
     });
+    document
+      .getElementById("approvals")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
     for (let i = 0; i < 150 && !stopped.current; i++) {
       await sleep(4_000);
       const r = await checkOrder(owner, orderId, paymentId).catch(() => null);
@@ -142,7 +158,7 @@ export function Playground({
       }
       add({
         tone: "info",
-        text: "Done. Every red line was rejected by the Solana program itself.",
+        text: "Done. Every ✕ was rejected by the Solana program itself.",
       });
     } finally {
       setRunning(false);
@@ -152,40 +168,47 @@ export function Playground({
   if (!usesDemoAgent || !merchantAllowed) {
     return (
       <Card
-        title="Unleash the demo agent"
+        title="Agent playground"
         subtitle="Let our hosted agent try to spend from your vault, and watch the chain stop it."
       >
-        <p className="mb-4 text-sm text-zinc-400">
-          {usesDemoAgent
-            ? "Allow the demo merchant so the agent has somewhere legitimate to shop."
-            : "Your vault uses a different agent key. Switch to the demo agent to try it (you can rotate back any time)."}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {!usesDemoAgent && (
-            <Button
-              onClick={() =>
-                run("Use demo agent", () =>
-                  client.setAgent(vaultAddress, DEMO.agent)
-                )
-              }
-              disabled={!!busy}
-            >
-              Use the demo agent
-            </Button>
-          )}
-          {!merchantAllowed && (
-            <Button
-              variant="secondary"
-              onClick={() =>
-                run("Allow demo merchant", () =>
-                  client.addMerchant(vaultAddress, DEMO.merchant)
-                )
-              }
-              disabled={!!busy}
-            >
-              Allow the demo merchant
-            </Button>
-          )}
+        <div className="flex flex-col gap-4 rounded-xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
+              <Bot className="h-4 w-4" />
+            </span>
+            <p className="text-[13px] text-ink-2">
+              {usesDemoAgent
+                ? "Allow the demo merchant so the agent has somewhere legitimate to shop."
+                : "Your vault uses another agent key. Switch to the demo agent to try it; you can rotate back any time."}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {!usesDemoAgent && (
+              <Button
+                onClick={() =>
+                  run("Use demo agent", () =>
+                    client.setAgent(vaultAddress, DEMO.agent)
+                  )
+                }
+                disabled={!!busy}
+              >
+                Use the demo agent
+              </Button>
+            )}
+            {!merchantAllowed && (
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  run("Allow demo merchant", () =>
+                    client.addMerchant(vaultAddress, DEMO.merchant)
+                  )
+                }
+                disabled={!!busy}
+              >
+                Allow demo merchant
+              </Button>
+            )}
+          </div>
         </div>
       </Card>
     );
@@ -193,58 +216,90 @@ export function Playground({
 
   return (
     <Card
-      title="Unleash the demo agent"
-      subtitle="Our hosted agent spends from your vault. Nothing here checks limits; the Leash program does."
-      action={running ? <Badge tone="amber">Agent running</Badge> : undefined}
-      className="ring-1 ring-emerald-500/30"
-    >
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={fullStory} disabled={running || !!busy}>
-          ▶ Run the full story
-        </Button>
-        {(Object.keys(DEMO_STEPS) as DemoStep[]).map((s) => (
+      title="Agent playground"
+      subtitle="Our hosted agent spends from your vault. Nothing here checks limits: the Leash program does."
+      action={
+        running ? (
           <Button
-            key={s}
-            variant="secondary"
-            onClick={() => single(s)}
-            disabled={running || !!busy}
-            title={DEMO_STEPS[s].describe}
+            size="sm"
+            variant="ghost"
+            onClick={() => (stopped.current = true)}
           >
-            {DEMO_STEPS[s].label}
+            <Square className="h-3 w-3" /> Stop
           </Button>
+        ) : undefined
+      }
+    >
+      <div className="grid gap-2 sm:grid-cols-2">
+        {TILES.map((t) => (
+          <button
+            key={t.step}
+            onClick={() => single(t.step)}
+            disabled={running || !!busy}
+            title={DEMO_STEPS[t.step].describe}
+            className={cx(
+              "group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left transition",
+              "hover:border-line-strong hover:bg-surface hover:shadow-card disabled:cursor-not-allowed disabled:opacity-50"
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-2 ring-1 ring-line group-hover:text-ink">
+                {t.icon}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-medium">
+                  {DEMO_STEPS[t.step].label}
+                </span>
+                <span className="block truncate text-[12px] text-ink-3">
+                  {DEMO_STEPS[t.step].describe}
+                </span>
+              </span>
+            </span>
+            <StatusPill
+              status={t.expect}
+              label={
+                t.expect === "paid"
+                  ? "Pays"
+                  : t.expect === "pending"
+                  ? "Asks you"
+                  : "Blocked"
+              }
+            />
+          </button>
         ))}
-        {running && (
-          <Button variant="ghost" onClick={() => (stopped.current = true)}>
-            Stop
-          </Button>
-        )}
       </div>
 
-      {log.length > 0 && (
-        <ol className="mt-4 space-y-1.5 rounded-xl bg-black/40 p-3 font-mono text-xs">
-          {log.map((l) => (
-            <li key={l.id} className={TONE[l.tone]}>
-              {ICON[l.tone]} {l.text}
-              {l.detail && (
-                <div className="pl-4 text-red-400/80">{l.detail}</div>
-              )}
-              {l.signature && (
-                <a
-                  className="ml-2 text-zinc-500 underline hover:text-white"
-                  href={explorerUrl("tx", l.signature)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  tx
-                </a>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className="mt-3 text-xs text-zinc-500">
-        Everything is blocked by the daily cap? Raise “Per day” in Spending
-        rules, or come back tomorrow (it resets at 00:00 UTC).
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <Button
+          size="lg"
+          onClick={fullStory}
+          disabled={running || !!busy}
+          className="w-full sm:w-auto"
+        >
+          <Play className="h-4 w-4 fill-current" /> Run the full story
+        </Button>
+        <span className="text-[12px] text-ink-3">
+          Pays, asks for your approval, then tries to cheat. ~30 seconds.
+        </span>
+      </div>
+
+      <AgentConsole
+        className="mt-4"
+        lines={log}
+        title="demo-agent"
+        status={
+          running ? (
+            <span className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
+              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#4ade80]" />
+              running
+            </span>
+          ) : undefined
+        }
+        emptyHint="Pick an action above, or run the full story."
+      />
+      <p className="mt-3 text-[12px] text-ink-3">
+        Everything blocked by the daily cap? Raise “Per day” under Rules, or
+        come back after 00:00 UTC.
       </p>
     </Card>
   );

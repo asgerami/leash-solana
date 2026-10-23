@@ -7,7 +7,21 @@ import { shortKey } from "./config";
 
 export type RowTone = "paid" | "pending" | "blocked" | "info";
 
+/** Which icon an informational row gets (payments use their status icon). */
+export type FeedIcon =
+  | "vault"
+  | "deposit"
+  | "withdraw"
+  | "rules"
+  | "merchant-add"
+  | "merchant-remove"
+  | "key"
+  | "pause"
+  | "resume"
+  | "reject";
+
 export interface FeedRow {
+  icon?: FeedIcon;
   key: string;
   tone: RowTone;
   title: string;
@@ -87,6 +101,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "reject" as const,
           tone: "info" as const,
           title: `You rejected ${usdc(d.amount)} to ${who(d.merchant)}`,
           detail: `#${String(d.paymentId)}`,
@@ -95,6 +110,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "deposit" as const,
           tone: "info" as const,
           title: `Deposited ${usdc(d.amount)}`,
         };
@@ -102,6 +118,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "withdraw" as const,
           tone: "info" as const,
           title: `Withdrew ${usdc(d.amount)}`,
         };
@@ -109,6 +126,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "rules" as const,
           tone: "info" as const,
           title: "Rules updated",
           detail: `per payment ${usdc(d.perTxCap)} · per day ${usdc(
@@ -119,6 +137,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "merchant-add" as const,
           tone: "info" as const,
           title: `Allowed merchant ${who(d.merchant)}`,
         };
@@ -126,6 +145,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "merchant-remove" as const,
           tone: "info" as const,
           title: `Removed merchant ${who(d.merchant)}`,
         };
@@ -133,6 +153,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: "key" as const,
           tone: "info" as const,
           title: `Agent key rotated to ${who(d.newAgent)}`,
           detail: `old key ${who(d.oldAgent)} can no longer pay`,
@@ -141,11 +162,18 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
         return {
           ...base,
           key,
+          icon: d.paused ? ("pause" as const) : ("resume" as const),
           tone: d.paused ? ("blocked" as const) : ("info" as const),
           title: d.paused ? "Kill switch on: agent paused" : "Agent resumed",
         };
       case "vaultInitialized":
-        return { ...base, key, tone: "info" as const, title: "Vault created" };
+        return {
+          ...base,
+          key,
+          icon: "vault" as const,
+          tone: "info" as const,
+          title: "Vault created",
+        };
       default:
         return { ...base, key, tone: "info" as const, title: e.name };
     }

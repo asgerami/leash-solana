@@ -54,28 +54,22 @@ export function SolNotice() {
   // 0.01 SOL covers creating a vault (~0.006 SOL of rent and fees); the faucet sends 0.03.
   if (!publicKey || sol === null || sol >= 0.01) return null;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
-      <span>
-        Your wallet has {sol.toFixed(3)} SOL. You need a little for transaction
-        fees.
-      </span>
-      <Button
-        variant="secondary"
-        className="!py-1 text-xs"
-        onClick={airdrop}
-        disabled={!!status}
-      >
-        Get test SOL
-      </Button>
-      <a
-        className="underline"
-        href="https://faucet.solana.com"
-        target="_blank"
-        rel="noreferrer"
-      >
-        faucet.solana.com
-      </a>
-      {status && <span>{status}</span>}
+    <div className="border-b border-warn/40 bg-warn-soft">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-[12px] text-warn-ink sm:px-6">
+        <span>
+          Your wallet has {sol.toFixed(3)} SOL. Transactions need a tiny fee in
+          SOL.
+        </span>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={airdrop}
+          disabled={!!status}
+        >
+          Get test SOL
+        </Button>
+        {status && <span>{status}</span>}
+      </div>
     </div>
   );
 }
