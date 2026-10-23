@@ -52,7 +52,6 @@
   /* UI entrances stay under 300ms; the marketing hero gets the slower, one-off reveal. */
   --animate-rise: rise 0.26s var(--ease-out) both;
   --animate-hero: rise 0.7s var(--ease-out) both;
-  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
 }
 
 @keyframes rise {
@@ -66,16 +65,6 @@
   }
 }
 
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-
 :root {
   color-scheme: light;
 }
@@ -85,14 +74,6 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-}
-
-/* Hairline grid used behind the landing hero (Ramp/Linear-style precision). */
-.grid-paper {
-  background-image: linear-gradient(var(--color-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
 }
 
 ::selection {
@@ -123,9 +104,6 @@ body {
   .animate-rise,
   .animate-hero {
     animation-name: fade;
-  }
-  .animate-pulse-dot {
-    animation: none;
   }
   .enter-up {
     @starting-style {
