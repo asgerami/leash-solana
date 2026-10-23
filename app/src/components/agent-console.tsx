@@ -16,12 +16,13 @@ export interface ConsoleLine {
   href?: string;
 }
 
-const TONE: Record<ConsoleTone, { mark: string; className: string }> = {
-  agent: { mark: "›", className: "text-zinc-400" },
-  info: { mark: "·", className: "text-zinc-500" },
-  paid: { mark: "✓", className: "text-[#4ade80]" },
-  pending: { mark: "◷", className: "text-[#fbbf24]" },
-  blocked: { mark: "✕", className: "text-[#f87171]" },
+// Each line starts with a short label, like a log: what kind of event it is.
+const TONE: Record<ConsoleTone, { tag: string; className: string }> = {
+  agent: { tag: "agent", className: "text-zinc-400" },
+  info: { tag: "", className: "text-zinc-500" },
+  paid: { tag: "paid", className: "text-[#4ade80]" },
+  pending: { tag: "wait", className: "text-[#fbbf24]" },
+  blocked: { tag: "block", className: "text-[#f87171]" },
 };
 
 export function AgentConsole({
@@ -47,21 +48,14 @@ export function AgentConsole({
   return (
     <div
       className={cx(
-        "overflow-hidden rounded-2xl border border-black bg-console text-[12.5px] shadow-lift",
+        "overflow-hidden rounded-2xl border border-console bg-console text-[12.5px] shadow-lift",
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-console-line px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="flex gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#3a3c43]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#3a3c43]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#3a3c43]" />
-          </span>
-          <span className="ml-2 font-mono text-[11px] text-zinc-500">
-            {title}
-          </span>
-        </div>
+      <div className="flex items-center justify-between gap-3 border-b border-console-line px-4 py-2.5">
+        <span className="truncate font-mono text-[11px] text-zinc-500">
+          {title}
+        </span>
         {status}
       </div>
       <ol
@@ -74,10 +68,10 @@ export function AgentConsole({
         {lines.map((l) => (
           <li
             key={l.id}
-            className={cx("flex animate-rise gap-2", TONE[l.tone].className)}
+            className={cx("flex animate-rise gap-3", TONE[l.tone].className)}
           >
-            <span className="w-3 shrink-0 select-none text-center">
-              {TONE[l.tone].mark}
+            <span className="w-10 shrink-0 select-none">
+              {TONE[l.tone].tag}
             </span>
             <span className="min-w-0">
               <span className={l.tone === "agent" ? "" : "text-zinc-100"}>

@@ -5,7 +5,7 @@
 // all in one transaction (one wallet signature).
 
 import { useState } from "react";
-import { Check, Coins, LockKeyhole } from "lucide-react";
+import { Check } from "lucide-react";
 import { LeashClient } from "@leash/sdk";
 import { DEMO, DEMO_DEPOSIT, DEMO_POLICY } from "@/lib/demo";
 import { requestTestFunds } from "@/lib/demoApi";
@@ -55,7 +55,6 @@ export function QuickStart({
       <Step
         n={1}
         done={funded}
-        icon={<Coins className="h-4 w-4" />}
         title="Get test funds"
         text="0.03 devnet SOL for fees and 100 test USDC. No real money."
         action={
@@ -70,7 +69,6 @@ export function QuickStart({
       />
       <Step
         n={2}
-        icon={<LockKeyhole className="h-4 w-4" />}
         title="Create your vault"
         text="50 USDC, max 10 per payment, 25 per day, approval above 5. One signature."
         action={
@@ -94,14 +92,12 @@ export function QuickStart({
 function Step({
   n,
   done,
-  icon,
   title,
   text,
   action,
 }: {
   n: number;
   done?: boolean;
-  icon: React.ReactNode;
   title: string;
   text: string;
   action: React.ReactNode;
@@ -111,14 +107,13 @@ function Step({
       <div className="flex items-start gap-3.5">
         <span
           className={cx(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold",
             done ? "bg-good text-white" : "bg-sunken text-ink-2"
           )}
         >
-          {done ? <Check className="h-4 w-4" /> : icon}
+          {done ? <Check className="h-4 w-4" /> : n}
         </span>
         <div>
-          <div className="font-mono text-[11px] text-ink-3">Step {n}</div>
           <div className="text-[15px] font-semibold tracking-tight">
             {title}
           </div>

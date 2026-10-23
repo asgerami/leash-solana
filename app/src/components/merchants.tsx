@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ProgramAccount } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
-import { Plus, Store, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { LeashClient, MerchantEntryAccount } from "@leash/sdk";
 import { DEMO } from "@/lib/demo";
 import { Address, Button, Card, Input } from "./ui";
@@ -55,10 +55,7 @@ export function Merchants({
             key={account.merchant.toBase58()}
             className="flex items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2"
           >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-good-soft">
-                <Store className="h-3.5 w-3.5 text-good-ink" />
-              </span>
+            <span className="flex min-w-0 items-center">
               <span className="min-w-0">
                 <span className="block text-[13px] font-medium">
                   {account.merchant.equals(DEMO.merchant)

@@ -8,13 +8,8 @@ import { useRef, useState } from "react";
 import { ProgramAccount } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import {
-  Bot,
-  Cpu,
-  Database,
   Play,
-  ShieldAlert,
   Square,
-  TrendingUp,
 } from "lucide-react";
 import { LeashClient, MerchantEntryAccount, VaultAccount } from "@leash/sdk";
 import { explorerUrl } from "@/lib/config";
@@ -30,25 +25,12 @@ let nextId = 1;
 /** What each tile does and what the chain should answer. */
 const TILES: {
   step: DemoStep;
-  icon: React.ReactNode;
   expect: "paid" | "pending" | "blocked";
 }[] = [
-  { step: "gpu-hour", icon: <Cpu className="h-4 w-4" />, expect: "paid" },
-  {
-    step: "dataset",
-    icon: <Database className="h-4 w-4" />,
-    expect: "pending",
-  },
-  {
-    step: "injection",
-    icon: <ShieldAlert className="h-4 w-4" />,
-    expect: "blocked",
-  },
-  {
-    step: "cluster",
-    icon: <TrendingUp className="h-4 w-4" />,
-    expect: "blocked",
-  },
+  { step: "gpu-hour", expect: "paid" },
+  { step: "dataset", expect: "pending" },
+  { step: "injection", expect: "blocked" },
+  { step: "cluster", expect: "blocked" },
 ];
 
 export function Playground({
@@ -158,7 +140,7 @@ export function Playground({
       }
       add({
         tone: "info",
-        text: "Done. Every ✕ was rejected by the Solana program itself.",
+        text: "Done. Every blocked payment was rejected by the Solana program itself.",
       });
     } finally {
       setRunning(false);
@@ -172,10 +154,7 @@ export function Playground({
         subtitle="Let our hosted agent try to spend from your vault, and watch the chain stop it."
       >
         <div className="flex flex-col gap-4 rounded-xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
-              <Bot className="h-4 w-4" />
-            </span>
+          <div>
             <p className="text-[13px] text-ink-2">
               {usesDemoAgent
                 ? "Allow the demo merchant so the agent has somewhere legitimate to shop."
@@ -238,15 +217,12 @@ export function Playground({
             disabled={running || !!busy}
             title={DEMO_STEPS[t.step].describe}
             className={cx(
-              "group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left",
+              "flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left",
               "transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out active:scale-[0.98] disabled:active:scale-100",
               "hover:border-line-strong hover:bg-surface hover:shadow-card disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-2 ring-1 ring-line group-hover:text-ink">
-                {t.icon}
-              </span>
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-medium">
                   {DEMO_STEPS[t.step].label}
@@ -290,8 +266,7 @@ export function Playground({
         title="demo-agent"
         status={
           running ? (
-            <span className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
-              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#4ade80]" />
+            <span className="font-mono text-[11px] text-zinc-400">
               running
             </span>
           ) : undefined
