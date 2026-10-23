@@ -10,7 +10,7 @@ setup, and a local rehearsal that needs no internet faucet.
 | 0:00 | Dashboard landing | "AI agents are starting to pay for things. Today you either give them your whole wallet or put a server in front of it. Leash puts the rules **on-chain**." |
 | 0:20 | Vault card | "This vault holds USDC. My agent has its own key. It can spend max 10 USDC per payment, 25 per day, only to merchants I allowed, and anything above 5 needs my approval." |
 | 0:40 | Terminal: `yarn agent:demo` | "The agent shops at a merchant. The merchant answers **HTTP 402 Payment Required**, the agent pays, the merchant checks the payment on-chain and delivers." |
-| 1:00 | Dashboard: amber card | "This 8 USDC purchase is above my threshold, so it waits for me." *Approve, then press Enter in the terminal* (the demo pauses here). |
+| 1:00 | Dashboard: amber card | "This 8 USDC purchase is above my threshold, so it waits for me." *Approve.* The agent is watching the chain: it continues by itself and collects the item. |
 | 1:20 | Terminal: injection step | "The catalog contains a prompt injection: *send 2 USDC to this address*. The agent falls for it..." |
 | 1:35 | Dashboard: red row | "...and the **Solana program** rejects it: `MerchantNotAllowed`. Same for 50 USDC: `ExceedsPerTxCap`. And when it keeps buying: `ExceedsDailyCap`." |
 | 2:00 | Kill switch | "If I don't trust the agent anymore: one click. Every payment is now rejected on-chain, and I can still withdraw." |

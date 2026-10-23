@@ -4,7 +4,14 @@
 // Nothing here checks limits. The Leash program does, on-chain, on every payment.
 
 import { PublicKey } from "@solana/web3.js";
-import { describeError, formatUsdc, LeashClient, parseUsdc } from "@leash/sdk";
+import {
+  describeError,
+  fetchActivity,
+  formatUsdc,
+  LeashClient,
+  parseUsdc,
+  pendingPaymentPda,
+} from "@leash/sdk";
 import { MERCHANT_URL } from "./config";
 
 export type ToolResult = Record<string, unknown>;
@@ -99,6 +106,43 @@ export class AgentTools {
         note: "The Leash program on Solana rejected this payment. No funds moved.",
       };
     }
+  }
+
+  /**
+   * Waits until the owner approves or rejects pending payment `paymentId` in the dashboard.
+   * Approving or rejecting closes the PendingPayment account, so we poll for that, then look
+   * for a PaymentApproved event to tell the two apart.
+   */
+  async waitForOwner(
+    paymentId: number,
+    timeoutMs = 10 * 60_000
+  ): Promise<ToolResult> {
+    const pending = pendingPaymentPda(this.vault, paymentId);
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const stillPending =
+        await this.leash.program.account.pendingPayment.fetchNullable(pending);
+      if (!stillPending) {
+        const activity = await fetchActivity(
+          this.leash.connection,
+          this.vault,
+          10
+        );
+        const approved = activity.some((tx) =>
+          tx.events.some(
+            (e) =>
+              e.name === "paymentApproved" &&
+              Number(e.data.paymentId) === paymentId
+          )
+        );
+        return {
+          status: approved ? "approved" : "rejected",
+          payment_id: paymentId,
+        };
+      }
+      await new Promise((r) => setTimeout(r, 3_000));
+    }
+    return { status: "still_pending", payment_id: paymentId };
   }
 
   /** Asks the merchant to deliver; it checks on-chain that the vault paid the order. */

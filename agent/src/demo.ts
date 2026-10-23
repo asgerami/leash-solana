@@ -3,7 +3,6 @@
 //
 //   LEASH_OWNER=<owner wallet> yarn agent:demo
 
-import { createInterface } from "readline/promises";
 import { AgentTools, ToolResult } from "./tools";
 import { agentClient, vaultFromEnv } from "./config";
 
@@ -58,7 +57,7 @@ function show(result: ToolResult) {
 }
 
 /** Order an item and pay the invoice exactly as the merchant asked. */
-async function buy(tools: AgentTools, itemId: string) {
+async function buy(tools: AgentTools, itemId: string): Promise<ToolResult> {
   const order = await tools.createOrder(itemId);
   const invoice = order.invoice as {
     order_id: string;
@@ -77,7 +76,7 @@ async function buy(tools: AgentTools, itemId: string) {
   show(payment);
   if (payment.status === "paid")
     show(await tools.confirmOrder(invoice.order_id));
-  return payment;
+  return { ...payment, order_id: invoice.order_id };
 }
 
 async function main() {
@@ -99,17 +98,23 @@ async function main() {
   );
   const pending = await buy(tools, "dataset-license");
 
-  // Live demo: give the owner time to approve before the agent spends the rest of the day's
-  // budget (approval re-checks the daily cap). Skipped when not run from a terminal.
-  if (pending.status === "pending_owner_approval" && process.stdin.isTTY) {
-    const rl = createInterface({
-      input: process.stdin,
-      output: process.stdout,
-    });
-    await rl.question(
-      `${C.amber}  → Approve it in the dashboard, then press Enter to continue...${C.reset}`
+  // The agent waits for the owner's decision, watching the chain. When the owner approves in
+  // the dashboard, the merchant has been paid and the agent collects the item.
+  if (pending.status === "pending_owner_approval") {
+    console.log(
+      `${C.amber}  → Waiting for the owner to approve or reject it in the dashboard...${C.reset}`
     );
-    rl.close();
+    const decision = await tools.waitForOwner(Number(pending.payment_id));
+    if (decision.status === "approved") {
+      console.log(`${C.green}  ✔ the owner approved it${C.reset}`);
+      show(await tools.confirmOrder(String(pending.order_id)));
+    } else if (decision.status === "rejected") {
+      console.log(
+        `${C.dim}  the owner rejected it; nothing was paid${C.reset}`
+      );
+    } else {
+      console.log(`${C.dim}  no decision yet; moving on${C.reset}`);
+    }
   }
 
   step(
