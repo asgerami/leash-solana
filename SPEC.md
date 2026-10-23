@@ -93,7 +93,7 @@ back to the agent) when the owner approves or rejects it. History lives in event
 | `approve_payment()` | owner | Executes a `PendingPayment` and closes it. |
 | `reject_payment()` | owner | Closes a `PendingPayment` without paying. |
 | `withdraw(amount)` | owner | Moves tokens from the vault to the owner's token account. Works while paused. |
-| `set_agent()` | owner | Replaces the agent key (`new_agent` account). The old key can no longer call `agent_pay`. Recovery from a leaked key: `pause` → `set_agent` → `unpause`. |
+| `set_agent()` | owner | Replaces the agent key (`new_agent` account). The old key can no longer call `agent_pay`. Recovery from a leaked key: `pause`, then `set_agent`, then `unpause`. |
 | `pause()` / `unpause()` | owner | Flips the kill switch. |
 
 ### Policy validation (`initialize_vault`, `set_policy`)

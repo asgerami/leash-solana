@@ -63,9 +63,9 @@ export function Pending({
                 value={account.merchant.toBase58()}
                 className="text-ink-2"
               />
-              {account.memo && <span>· “{account.memo}”</span>}
+              {account.memo && <span>for “{account.memo}”</span>}
               <span>
-                ·{" "}
+                at{" "}
                 {new Date(
                   account.createdAt.toNumber() * 1000
                 ).toLocaleTimeString([], {

@@ -79,7 +79,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           key,
           tone: "paid" as const,
           title: `Paid ${usdc(d.amount)} to ${who(d.merchant)}`,
-          detail: `“${d.memo}” · spent today ${usdc(d.spentToday)}`,
+          detail: `Memo “${d.memo}”, today’s total ${usdc(d.spentToday)}`,
         };
       case "paymentPending":
         return {
@@ -87,7 +87,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           key,
           tone: "pending" as const,
           title: `Approval requested: ${usdc(d.amount)} to ${who(d.merchant)}`,
-          detail: `#${String(d.paymentId)} · “${d.memo}”`,
+          detail: `Payment #${String(d.paymentId)}, memo “${d.memo}”`,
         };
       case "paymentApproved":
         return {
@@ -95,7 +95,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           key,
           tone: "paid" as const,
           title: `Approved and paid ${usdc(d.amount)} to ${who(d.merchant)}`,
-          detail: `#${String(d.paymentId)} · “${d.memo}”`,
+          detail: `Payment #${String(d.paymentId)}, memo “${d.memo}”`,
         };
       case "paymentRejected":
         return {
@@ -104,7 +104,7 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           icon: "reject" as const,
           tone: "info" as const,
           title: `You rejected ${usdc(d.amount)} to ${who(d.merchant)}`,
-          detail: `#${String(d.paymentId)}`,
+          detail: `Payment #${String(d.paymentId)}`,
         };
       case "deposited":
         return {
@@ -129,9 +129,9 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           icon: "rules" as const,
           tone: "info" as const,
           title: "Rules updated",
-          detail: `per payment ${usdc(d.perTxCap)} · per day ${usdc(
+          detail: `${usdc(d.perTxCap)} per payment, ${usdc(
             d.dailyCap
-          )} · approve above ${usdc(d.approvalThreshold)}`,
+          )} per day, approval above ${usdc(d.approvalThreshold)}`,
         };
       case "merchantAdded":
         return {

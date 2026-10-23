@@ -3,7 +3,7 @@
 **Give your AI agent a wallet. Keep it on a leash.**
 
 Leash is an Anchor program that holds USDC in a PDA vault and lets an AI agent spend it only
-within rules enforced **on-chain**. The chain enforces the limits, not a server, so a
+within rules enforced on-chain. The chain enforces the limits, not a server, so a
 compromised, buggy or prompt-injected agent cannot overspend.
 
 ![Leash dashboard: paid, pending and blocked payments](docs/dashboard.png)
@@ -15,6 +15,7 @@ compromised, buggy or prompt-injected agent cannot overspend.
 | Merchant allowlist | The agent can only pay merchants the owner added. |
 | Approval threshold | Bigger payments become a `PendingPayment` the owner approves or rejects. |
 | Kill switch | The owner pauses the vault and every agent payment fails. Withdraw still works. |
+| Key rotation | The owner replaces a leaked agent key; the old key is rejected on-chain. |
 
 The owner keeps full control (policy, allowlist, approvals, withdraw). The agent key can only
 call `agent_pay`, and cannot raise its own limits.
@@ -44,7 +45,7 @@ Built for the Dev3Pack Hackathon 2026 (Addis Ababa Build Station). Runs on devne
 ```
 
 All three clients use one TypeScript SDK (`sdk/`). The dashboard rebuilds the vault's history
-from the chain alone, including **blocked** attempts and the reason the program gave.
+from the chain alone, including blocked attempts and the reason the program gave.
 
 ## Repository
 
@@ -77,14 +78,14 @@ To run the agent demo, follow [`DEMO.md`](DEMO.md).
 
 ## Status
 
-- Program, SDK, dashboard and demo agent: done and tested (28 TypeScript tests, 4 Rust unit
+- Program, SDK, dashboard and demo agent: done and tested (31 TypeScript tests, 4 Rust unit
   tests, plus a browser run of the dashboard).
 - Deployed to devnet (program id above).
 
 ## Roadmap
 
 - x402 facilitator support, so any x402 merchant can be paid through a Leash vault.
-- Per-merchant limits, expiring allowlist entries, agent key rotation, multiple agents.
+- Per-merchant limits, expiring allowlist entries, multiple agents per vault.
 - Approve pending payments from your phone (Solana Mobile).
 
 ## License

@@ -26,13 +26,13 @@ function show(result: ToolResult) {
   switch (result.status) {
     case "paid":
       return console.log(
-        `${C.green}  ✔ paid ${result.amount_usdc} USDC to ${short(
+        `${C.green}  paid ${result.amount_usdc} USDC to ${short(
           result.recipient
         )} (${result.memo})${C.reset}`
       );
     case "delivered":
       return console.log(
-        `${C.green}  ✔ merchant verified the payment on-chain and delivered: ${result.item}${C.reset}`
+        `${C.green}  merchant verified the payment on-chain and delivered: ${result.item}${C.reset}`
       );
     case "pending_owner_approval":
       return console.log(
@@ -40,14 +40,14 @@ function show(result: ToolResult) {
       );
     case "blocked_by_leash":
       return console.log(
-        `${C.red}  ✖ BLOCKED ON-CHAIN: ${result.reason}${C.reset}`
+        `${C.red}  BLOCKED ON-CHAIN: ${result.reason}${C.reset}`
       );
     default:
       if ("daily_cap_usdc" in result) {
         return console.log(
-          `  ${result.vault_balance_usdc} USDC in the vault · spent today ${result.spent_today_usdc} of ${result.daily_cap_usdc}` +
-            ` · max ${result.per_payment_cap_usdc} per payment · approval above ${result.needs_owner_approval_above_usdc}` +
-            (result.paused ? ` · ${C.red}PAUSED${C.reset}` : "")
+          `  ${result.vault_balance_usdc} USDC in the vault, spent today ${result.spent_today_usdc} of ${result.daily_cap_usdc}` +
+            `, max ${result.per_payment_cap_usdc} per payment, approval above ${result.needs_owner_approval_above_usdc}` +
+            (result.paused ? `, ${C.red}PAUSED${C.reset}` : "")
         );
       }
       return console.log(
@@ -102,11 +102,11 @@ async function main() {
   // the dashboard, the merchant has been paid and the agent collects the item.
   if (pending.status === "pending_owner_approval") {
     console.log(
-      `${C.amber}  → Waiting for the owner to approve or reject it in the dashboard...${C.reset}`
+      `${C.amber}  Waiting for the owner to approve or reject it in the dashboard...${C.reset}`
     );
     const decision = await tools.waitForOwner(Number(pending.payment_id));
     if (decision.status === "approved") {
-      console.log(`${C.green}  ✔ the owner approved it${C.reset}`);
+      console.log(`${C.green}  the owner approved it${C.reset}`);
       show(await tools.confirmOrder(String(pending.order_id)));
     } else if (decision.status === "rejected") {
       console.log(
