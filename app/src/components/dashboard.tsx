@@ -3,6 +3,7 @@
 import { useAction } from "@/lib/useAction";
 import { useVault } from "@/lib/useVault";
 import { Activity } from "./activity";
+import { AgentKey } from "./agent-key";
 import { CreateVault } from "./create-vault";
 import { Funds } from "./funds";
 import { Landing } from "./landing";
@@ -58,6 +59,12 @@ export function Dashboard() {
             client={client}
             vaultAddress={vaultAddress}
             state={state}
+            {...actions}
+          />
+          <AgentKey
+            client={client}
+            vaultAddress={vaultAddress}
+            vault={state.vault}
             {...actions}
           />
           <Policy

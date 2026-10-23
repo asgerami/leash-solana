@@ -9,14 +9,27 @@
   "instructions": [
     {
       "name": "add_merchant",
-      "docs": ["Owner allowlists a merchant wallet."],
-      "discriminator": [198, 82, 166, 156, 165, 93, 203, 72],
+      "docs": [
+        "Owner allowlists a merchant wallet."
+      ],
+      "discriminator": [
+        198,
+        82,
+        166,
+        156,
+        165,
+        93,
+        203,
+        72
+      ],
       "accounts": [
         {
           "name": "owner",
           "writable": true,
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault"
@@ -31,7 +44,16 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [109, 101, 114, 99, 104, 97, 110, 116]
+                "value": [
+                  109,
+                  101,
+                  114,
+                  99,
+                  104,
+                  97,
+                  110,
+                  116
+                ]
               },
               {
                 "kind": "account",
@@ -56,7 +78,16 @@
       "docs": [
         "Agent pays a merchant, or requests approval if the amount is above the threshold."
       ],
-      "discriminator": [191, 210, 112, 56, 82, 215, 140, 233],
+      "discriminator": [
+        191,
+        210,
+        112,
+        56,
+        82,
+        215,
+        140,
+        233
+      ],
       "accounts": [
         {
           "name": "agent",
@@ -65,7 +96,9 @@
           ],
           "writable": true,
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault",
@@ -73,7 +106,9 @@
         },
         {
           "name": "merchant",
-          "docs": ["the token account that receives the payment (4)."]
+          "docs": [
+            "the token account that receives the payment (4)."
+          ]
         },
         {
           "name": "merchant_entry",
@@ -85,7 +120,16 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [109, 101, 114, 99, 104, 97, 110, 116]
+                "value": [
+                  109,
+                  101,
+                  114,
+                  99,
+                  104,
+                  97,
+                  110,
+                  116
+                ]
               },
               {
                 "kind": "account",
@@ -100,7 +144,9 @@
         },
         {
           "name": "mint",
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault_token_account",
@@ -123,9 +169,38 @@
             "program": {
               "kind": "const",
               "value": [
-                140, 151, 37, 143, 78, 36, 137, 241, 187, 61, 16, 41, 20, 142,
-                13, 131, 11, 90, 19, 153, 218, 255, 16, 132, 4, 142, 123, 216,
-                219, 233, 248, 89
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
               ]
             }
           }
@@ -146,7 +221,15 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [112, 101, 110, 100, 105, 110, 103]
+                "value": [
+                  112,
+                  101,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
               },
               {
                 "kind": "account",
@@ -181,24 +264,43 @@
     },
     {
       "name": "approve_payment",
-      "docs": ["Owner approves (and executes) a pending payment."],
-      "discriminator": [21, 123, 195, 139, 107, 141, 34, 187],
+      "docs": [
+        "Owner approves (and executes) a pending payment."
+      ],
+      "discriminator": [
+        21,
+        123,
+        195,
+        139,
+        107,
+        141,
+        34,
+        187
+      ],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault",
           "writable": true,
-          "relations": ["pending_payment"]
+          "relations": [
+            "pending_payment"
+          ]
         },
         {
           "name": "agent",
-          "docs": ["the vault's agent."],
+          "docs": [
+            "the vault's agent."
+          ],
           "writable": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "pending_payment",
@@ -206,7 +308,9 @@
         },
         {
           "name": "mint",
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault_token_account",
@@ -229,9 +333,38 @@
             "program": {
               "kind": "const",
               "value": [
-                140, 151, 37, 143, 78, 36, 137, 241, 187, 61, 16, 41, 20, 142,
-                13, 131, 11, 90, 19, 153, 218, 255, 16, 132, 4, 142, 123, 216,
-                219, 233, 248, 89
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
               ]
             }
           }
@@ -248,8 +381,19 @@
     },
     {
       "name": "deposit",
-      "docs": ["Anyone tops up the vault."],
-      "discriminator": [242, 35, 198, 137, 82, 225, 242, 182],
+      "docs": [
+        "Anyone tops up the vault."
+      ],
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
       "accounts": [
         {
           "name": "depositor",
@@ -260,7 +404,9 @@
         },
         {
           "name": "mint",
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "depositor_token_account",
@@ -287,9 +433,38 @@
             "program": {
               "kind": "const",
               "value": [
-                140, 151, 37, 143, 78, 36, 137, 241, 187, 61, 16, 41, 20, 142,
-                13, 131, 11, 90, 19, 153, 218, 255, 16, 132, 4, 142, 123, 216,
-                219, 233, 248, 89
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
               ]
             }
           }
@@ -310,7 +485,16 @@
       "docs": [
         "Owner creates the vault, its token account, and the initial policy."
       ],
-      "discriminator": [48, 191, 163, 44, 71, 129, 63, 164],
+      "discriminator": [
+        48,
+        191,
+        163,
+        44,
+        71,
+        129,
+        63,
+        164
+      ],
       "accounts": [
         {
           "name": "owner",
@@ -327,7 +511,13 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [118, 97, 117, 108, 116]
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
               },
               {
                 "kind": "account",
@@ -338,13 +528,20 @@
         },
         {
           "name": "mint",
-          "docs": ["The token the vault will hold (devnet USDC)."]
+          "docs": [
+            "The token the vault will hold (devnet USDC)."
+          ]
         },
         {
           "name": "vault_token_account",
           "docs": [
             "The vault's token account: the vault PDA's ATA for `mint`. Only the vault PDA",
-            "(and therefore only this program) can move tokens out of it."
+            "(and therefore only this program) can move tokens out of it.",
+            "",
+            "`init_if_needed`, not `init`: anyone can compute this address and create the ATA",
+            "first. With plain `init`, that would make `initialize_vault` fail forever for this",
+            "owner (one vault per owner). Reusing it is safe: only the associated token program can",
+            "create an account at this address, always with the vault as owner and this mint."
           ],
           "writable": true,
           "pda": {
@@ -365,9 +562,38 @@
             "program": {
               "kind": "const",
               "value": [
-                140, 151, 37, 143, 78, 36, 137, 241, 187, 61, 16, 41, 20, 142,
-                13, 131, 11, 90, 19, 153, 218, 255, 16, 132, 4, 142, 123, 216,
-                219, 233, 248, 89
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
               ]
             }
           }
@@ -404,12 +630,23 @@
       "docs": [
         "Owner turns the kill switch on: every `agent_pay` fails until `unpause`."
       ],
-      "discriminator": [211, 22, 221, 251, 74, 121, 193, 47],
+      "discriminator": [
+        211,
+        22,
+        221,
+        251,
+        74,
+        121,
+        193,
+        47
+      ],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault",
@@ -420,23 +657,42 @@
     },
     {
       "name": "reject_payment",
-      "docs": ["Owner rejects a pending payment."],
-      "discriminator": [199, 215, 82, 136, 197, 236, 68, 26],
+      "docs": [
+        "Owner rejects a pending payment."
+      ],
+      "discriminator": [
+        199,
+        215,
+        82,
+        136,
+        197,
+        236,
+        68,
+        26
+      ],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault",
-          "relations": ["pending_payment"]
+          "relations": [
+            "pending_payment"
+          ]
         },
         {
           "name": "agent",
-          "docs": ["the vault's agent."],
+          "docs": [
+            "the vault's agent."
+          ],
           "writable": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "pending_payment",
@@ -447,14 +703,27 @@
     },
     {
       "name": "remove_merchant",
-      "docs": ["Owner removes a merchant from the allowlist."],
-      "discriminator": [55, 213, 255, 172, 106, 179, 207, 38],
+      "docs": [
+        "Owner removes a merchant from the allowlist."
+      ],
+      "discriminator": [
+        55,
+        213,
+        255,
+        172,
+        106,
+        179,
+        207,
+        38
+      ],
       "accounts": [
         {
           "name": "owner",
           "writable": true,
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault"
@@ -469,7 +738,16 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [109, 101, 114, 99, 104, 97, 110, 116]
+                "value": [
+                  109,
+                  101,
+                  114,
+                  99,
+                  104,
+                  97,
+                  110,
+                  116
+                ]
               },
               {
                 "kind": "account",
@@ -486,14 +764,60 @@
       "args": []
     },
     {
-      "name": "set_policy",
-      "docs": ["Owner replaces the spending limits."],
-      "discriminator": [40, 133, 12, 157, 235, 202, 2, 132],
+      "name": "set_agent",
+      "docs": [
+        "Owner replaces the agent key (e.g. after it leaked). The old key loses all access."
+      ],
+      "discriminator": [
+        154,
+        74,
+        121,
+        91,
+        137,
+        19,
+        101,
+        166
+      ],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "new_agent"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_policy",
+      "docs": [
+        "Owner replaces the spending limits."
+      ],
+      "discriminator": [
+        40,
+        133,
+        12,
+        157,
+        235,
+        202,
+        2,
+        132
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault",
@@ -517,13 +841,26 @@
     },
     {
       "name": "unpause",
-      "docs": ["Owner turns the kill switch off."],
-      "discriminator": [169, 144, 4, 38, 10, 141, 188, 255],
+      "docs": [
+        "Owner turns the kill switch off."
+      ],
+      "discriminator": [
+        169,
+        144,
+        4,
+        38,
+        10,
+        141,
+        188,
+        255
+      ],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault",
@@ -534,20 +871,35 @@
     },
     {
       "name": "withdraw",
-      "docs": ["Owner takes tokens out of the vault. Works while paused."],
-      "discriminator": [183, 18, 70, 156, 148, 109, 161, 34],
+      "docs": [
+        "Owner takes tokens out of the vault. Works while paused."
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault"
         },
         {
           "name": "mint",
-          "relations": ["vault"]
+          "relations": [
+            "vault"
+          ]
         },
         {
           "name": "vault_token_account",
@@ -570,9 +922,38 @@
             "program": {
               "kind": "const",
               "value": [
-                140, 151, 37, 143, 78, 36, 137, 241, 187, 61, 16, 41, 20, 142,
-                13, 131, 11, 90, 19, 153, 218, 255, 16, 132, 4, 142, 123, 216,
-                219, 233, 248, 89
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
               ]
             }
           }
@@ -596,61 +977,200 @@
   "accounts": [
     {
       "name": "MerchantEntry",
-      "discriminator": [180, 126, 59, 152, 22, 58, 142, 235]
+      "discriminator": [
+        180,
+        126,
+        59,
+        152,
+        22,
+        58,
+        142,
+        235
+      ]
     },
     {
       "name": "PendingPayment",
-      "discriminator": [150, 214, 92, 78, 38, 231, 206, 14]
+      "discriminator": [
+        150,
+        214,
+        92,
+        78,
+        38,
+        231,
+        206,
+        14
+      ]
     },
     {
       "name": "Vault",
-      "discriminator": [211, 8, 232, 43, 2, 152, 117, 119]
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
     }
   ],
   "events": [
     {
+      "name": "AgentChanged",
+      "discriminator": [
+        248,
+        6,
+        169,
+        87,
+        197,
+        255,
+        16,
+        191
+      ]
+    },
+    {
       "name": "Deposited",
-      "discriminator": [111, 141, 26, 45, 161, 35, 100, 57]
+      "discriminator": [
+        111,
+        141,
+        26,
+        45,
+        161,
+        35,
+        100,
+        57
+      ]
     },
     {
       "name": "MerchantAdded",
-      "discriminator": [16, 98, 130, 52, 170, 222, 81, 51]
+      "discriminator": [
+        16,
+        98,
+        130,
+        52,
+        170,
+        222,
+        81,
+        51
+      ]
     },
     {
       "name": "MerchantRemoved",
-      "discriminator": [72, 118, 195, 23, 129, 76, 18, 216]
+      "discriminator": [
+        72,
+        118,
+        195,
+        23,
+        129,
+        76,
+        18,
+        216
+      ]
     },
     {
       "name": "PauseChanged",
-      "discriminator": [238, 188, 213, 78, 134, 209, 178, 218]
+      "discriminator": [
+        238,
+        188,
+        213,
+        78,
+        134,
+        209,
+        178,
+        218
+      ]
     },
     {
       "name": "PaymentApproved",
-      "discriminator": [198, 137, 113, 99, 77, 210, 108, 36]
+      "discriminator": [
+        198,
+        137,
+        113,
+        99,
+        77,
+        210,
+        108,
+        36
+      ]
     },
     {
       "name": "PaymentExecuted",
-      "discriminator": [153, 165, 141, 18, 246, 20, 204, 227]
+      "discriminator": [
+        153,
+        165,
+        141,
+        18,
+        246,
+        20,
+        204,
+        227
+      ]
     },
     {
       "name": "PaymentPending",
-      "discriminator": [51, 228, 157, 113, 223, 197, 169, 9]
+      "discriminator": [
+        51,
+        228,
+        157,
+        113,
+        223,
+        197,
+        169,
+        9
+      ]
     },
     {
       "name": "PaymentRejected",
-      "discriminator": [159, 119, 12, 214, 127, 192, 101, 16]
+      "discriminator": [
+        159,
+        119,
+        12,
+        214,
+        127,
+        192,
+        101,
+        16
+      ]
     },
     {
       "name": "PolicyUpdated",
-      "discriminator": [225, 112, 112, 67, 95, 236, 245, 161]
+      "discriminator": [
+        225,
+        112,
+        112,
+        67,
+        95,
+        236,
+        245,
+        161
+      ]
     },
     {
       "name": "VaultInitialized",
-      "discriminator": [180, 43, 207, 2, 18, 71, 3, 75]
+      "discriminator": [
+        180,
+        43,
+        207,
+        2,
+        18,
+        71,
+        3,
+        75
+      ]
     },
     {
       "name": "Withdrawn",
-      "discriminator": [20, 89, 223, 198, 194, 124, 219, 13]
+      "discriminator": [
+        20,
+        89,
+        223,
+        198,
+        194,
+        124,
+        219,
+        13
+      ]
     }
   ],
   "errors": [
@@ -731,6 +1251,29 @@
     }
   ],
   "types": [
+    {
+      "name": "AgentChanged",
+      "docs": [
+        "The owner replaced the agent key (`set_agent`)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_agent",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_agent",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
     {
       "name": "Deposited",
       "type": {
@@ -887,7 +1430,9 @@
           },
           {
             "name": "spent_today",
-            "docs": ["Total paid out today, including this payment."],
+            "docs": [
+              "Total paid out today, including this payment."
+            ],
             "type": "u64"
           }
         ]
@@ -926,7 +1471,9 @@
     },
     {
       "name": "PaymentRejected",
-      "docs": ["The owner rejected a pending payment. Nothing was paid."],
+      "docs": [
+        "The owner rejected a pending payment. Nothing was paid."
+      ],
       "type": {
         "kind": "struct",
         "fields": [
@@ -976,7 +1523,9 @@
           },
           {
             "name": "memo",
-            "docs": ["Order id or reason supplied by the agent."],
+            "docs": [
+              "Order id or reason supplied by the agent."
+            ],
             "type": "string"
           },
           {
@@ -1032,22 +1581,30 @@
           },
           {
             "name": "agent",
-            "docs": ["The only key allowed to call `agent_pay`."],
+            "docs": [
+              "The only key allowed to call `agent_pay`."
+            ],
             "type": "pubkey"
           },
           {
             "name": "mint",
-            "docs": ["The token this vault holds (devnet USDC)."],
+            "docs": [
+              "The token this vault holds (devnet USDC)."
+            ],
             "type": "pubkey"
           },
           {
             "name": "per_tx_cap",
-            "docs": ["Max amount of a single payment."],
+            "docs": [
+              "Max amount of a single payment."
+            ],
             "type": "u64"
           },
           {
             "name": "daily_cap",
-            "docs": ["Max total paid to merchants per unix day."],
+            "docs": [
+              "Max total paid to merchants per unix day."
+            ],
             "type": "u64"
           },
           {
@@ -1059,7 +1616,9 @@
           },
           {
             "name": "paused",
-            "docs": ["Kill switch: while true, `agent_pay` always fails."],
+            "docs": [
+              "Kill switch: while true, `agent_pay` always fails."
+            ],
             "type": "bool"
           },
           {
@@ -1071,7 +1630,9 @@
           },
           {
             "name": "spent_today",
-            "docs": ["Amount paid to merchants during `current_day`."],
+            "docs": [
+              "Amount paid to merchants during `current_day`."
+            ],
             "type": "u64"
           },
           {
@@ -1083,7 +1644,9 @@
           },
           {
             "name": "bump",
-            "docs": ["PDA bump, needed when the vault signs token transfers."],
+            "docs": [
+              "PDA bump, needed when the vault signs token transfers."
+            ],
             "type": "u8"
           }
         ]

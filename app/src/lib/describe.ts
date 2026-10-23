@@ -129,6 +129,14 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           tone: "info" as const,
           title: `Removed merchant ${who(d.merchant)}`,
         };
+      case "agentChanged":
+        return {
+          ...base,
+          key,
+          tone: "info" as const,
+          title: `Agent key rotated to ${who(d.newAgent)}`,
+          detail: `old key ${who(d.oldAgent)} can no longer pay`,
+        };
       case "pauseChanged":
         return {
           ...base,

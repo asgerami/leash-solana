@@ -258,6 +258,14 @@ export class LeashClient {
       .rpc();
   }
 
+  /** Replace the agent key (e.g. after it leaked). The old key immediately loses access. */
+  setAgent(vault: PublicKey, newAgent: PublicKey): Promise<string> {
+    return this.program.methods
+      .setAgent()
+      .accountsPartial({ owner: this.wallet, vault, newAgent })
+      .rpc();
+  }
+
   pause(vault: PublicKey): Promise<string> {
     return this.program.methods
       .pause()
