@@ -102,7 +102,7 @@ export function Playground({
   async function waitForOwner(orderId: string, paymentId: number) {
     add({
       tone: "pending",
-      text: "Waiting for you → approve or reject it under Approvals",
+      text: "Waiting for you: approve or reject it under Approvals",
     });
     document
       .getElementById("approvals")
@@ -238,7 +238,8 @@ export function Playground({
             disabled={running || !!busy}
             title={DEMO_STEPS[t.step].describe}
             className={cx(
-              "group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left transition",
+              "group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-3 py-2.5 text-left",
+              "transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out active:scale-[0.98] disabled:active:scale-100",
               "hover:border-line-strong hover:bg-surface hover:shadow-card disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >

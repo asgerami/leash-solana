@@ -5,7 +5,6 @@
 import { useEffect, useState } from "react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import {
-  ArrowDown,
   ArrowRight,
   Bot,
   CircleCheck,
@@ -17,7 +16,7 @@ import {
   Store,
 } from "lucide-react";
 import { AgentConsole, ConsoleLine } from "./agent-console";
-import { Button, Card, Eyebrow, StatusPill } from "./ui";
+import { Button, Card, StatusPill } from "./ui";
 
 /** The demo story, replayed in the hero console. */
 const SCRIPT: Omit<ConsoleLine, "id">[] = [
@@ -66,7 +65,7 @@ export function Landing() {
       <section className="relative">
         <div className="grid-paper pointer-events-none absolute inset-0 opacity-70" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-          <div className="animate-rise">
+          <div className="animate-hero">
             <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1 text-[12px] text-ink-2 shadow-card">
               <ShieldCheck className="h-3.5 w-3.5 text-accent" />
               Spending rules enforced by a Solana program
@@ -84,24 +83,24 @@ export function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button size="lg" onClick={connect}>
-                Try the live demo <ArrowRight className="h-4 w-4" />
+                Try the live demo
               </Button>
               <a href="#how">
                 <Button size="lg" variant="secondary">
-                  How it works <ArrowDown className="h-4 w-4" />
+                  How it works
                 </Button>
               </a>
             </div>
             <p className="mt-4 text-[12px] text-ink-3">
-              Devnet · test funds included · one signature to set up
+              Runs on devnet with free test funds. Setup takes one signature.
             </p>
           </div>
 
           {/* The product is the hero: the agent's console, with the owner's approval on top. */}
-          <div className="relative animate-rise [animation-delay:120ms]">
+          <div className="relative animate-hero [animation-delay:120ms]">
             <AgentConsole
               lines={lines}
-              title="demo-agent · spending from vault DHGL…kk2G"
+              title="demo-agent, spending from vault DHGL…kk2G"
               status={
                 <span className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-500">
                   <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#4ade80]" />
@@ -119,7 +118,7 @@ export function Landing() {
                 8.00 USDC
               </div>
               <div className="text-[12px] text-ink-3">
-                Dataset license · Compute Market
+                Dataset license from Compute Market
               </div>
               <div className="mt-3 flex gap-2">
                 <span className="rounded-full bg-ink px-3 py-1 text-[12px] font-medium text-white">
@@ -158,9 +157,8 @@ export function Landing() {
         id="how"
         className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6"
       >
-        <Eyebrow>How it works</Eyebrow>
-        <h2 className="mt-3 max-w-3xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
-          Your agent asks. <em className="text-ink-3">The program decides.</em>
+        <h2 className="max-w-3xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
+          Your agent asks. The program decides.
         </h2>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
           The agent holds a key that can do exactly one thing: ask the Leash
@@ -176,10 +174,9 @@ export function Landing() {
         className="scroll-mt-20 border-t border-line bg-surface/60"
       >
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-          <Eyebrow>Five rules, all on-chain</Eyebrow>
-          <h2 className="mt-3 max-w-3xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
-            Limits a prompt injection{" "}
-            <em className="text-ink-3">can&apos;t talk its way around.</em>
+          <h2 className="max-w-3xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
+            Five on-chain limits a prompt injection can&apos;t talk its way
+            around.
           </h2>
           <RulesBento />
         </div>
@@ -189,11 +186,10 @@ export function Landing() {
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-20 sm:px-6 md:flex-row md:items-center">
           <h2 className="max-w-2xl font-display text-[38px] leading-[1.05] sm:text-[48px]">
-            A compromised agent can only do{" "}
-            <em className="text-zinc-400">what the chain allows.</em>
+            A compromised agent can only do what the chain allows.
           </h2>
           <Button size="lg" variant="accent" onClick={connect}>
-            Try it in one minute <ArrowRight className="h-4 w-4" />
+            Try it in one minute
           </Button>
         </div>
       </section>
@@ -209,7 +205,7 @@ function TrustDiagram() {
     "Merchant on the allowlist",
     "Amount ≤ per-payment cap",
     "Today's total ≤ daily cap",
-    "Above threshold → owner approval",
+    "Above the threshold, the owner approves",
   ];
   return (
     <div className="mt-14 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1.3fr_auto_1fr]">
@@ -247,7 +243,7 @@ function TrustDiagram() {
         </ul>
         <div className="mt-4 rounded-xl border border-[#3a1d1d] bg-[#1d1111] p-3 text-[12.5px] text-[#fca5a5]">
           <OctagonX className="mr-1.5 inline h-4 w-4 align-[-3px]" />
-          Any check fails → the whole transaction fails. No funds move, and the
+          If any check fails, the whole transaction fails. No funds move, and the
           attempt is recorded with its error code.
         </div>
       </div>
@@ -289,7 +285,6 @@ function RulesBento() {
     <div className="mt-12 grid gap-4 md:grid-cols-6">
       <Card className="md:col-span-3">
         <RuleTitle
-          n="01"
           title="Per-payment cap"
           text="No single payment above your limit."
         />
@@ -305,7 +300,6 @@ function RulesBento() {
       </Card>
       <Card className="md:col-span-3">
         <RuleTitle
-          n="02"
           title="Daily cap"
           text="Total spend per day is capped. Resets at 00:00 UTC."
         />
@@ -329,7 +323,6 @@ function RulesBento() {
       </Card>
       <Card className="md:col-span-2">
         <RuleTitle
-          n="03"
           title="Merchant allowlist"
           text="The agent can only pay wallets you added."
         />
@@ -344,7 +337,6 @@ function RulesBento() {
       </Card>
       <Card className="md:col-span-2">
         <RuleTitle
-          n="04"
           title="Approval threshold"
           text="Bigger payments wait for you."
         />
@@ -362,7 +354,6 @@ function RulesBento() {
       </Card>
       <Card className="md:col-span-2">
         <RuleTitle
-          n="05"
           title="Kill switch & key rotation"
           text="Pause instantly. Rotate a leaked key."
         />
@@ -384,19 +375,10 @@ function RulesBento() {
   );
 }
 
-function RuleTitle({
-  n,
-  title,
-  text,
-}: {
-  n: string;
-  title: string;
-  text: string;
-}) {
+function RuleTitle({ title, text }: { title: string; text: string }) {
   return (
     <div>
-      <div className="font-mono text-[11px] text-ink-3">{n}</div>
-      <div className="mt-2 text-[17px] font-semibold tracking-tight">
+      <div className="text-[17px] font-semibold tracking-tight">
         {title}
       </div>
       <p className="mt-1 text-[13px] text-ink-3">{text}</p>

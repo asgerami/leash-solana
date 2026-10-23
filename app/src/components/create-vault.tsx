@@ -49,7 +49,7 @@ export function CreateVault({
     <div className="mx-auto max-w-2xl px-4 py-14 sm:py-20">
       <div className="animate-rise text-center">
         <h1 className="font-display text-[44px] leading-[1.02] sm:text-[56px]">
-          Set up your vault. <em className="text-ink-3">One minute.</em>
+          Set up your vault.
         </h1>
         <p className="mx-auto mt-3 max-w-md text-[14px] text-ink-2">
           Then let our hosted agent loose on it, and watch the Solana program
@@ -75,7 +75,7 @@ export function CreateVault({
       <details className="group mt-8 rounded-2xl border border-line bg-surface shadow-card">
         <summary className="cursor-pointer list-none px-5 py-4 text-[13px] font-medium text-ink-2 hover:text-ink">
           Advanced: use your own agent key and token
-          <span className="float-right text-ink-3 transition group-open:rotate-45">
+          <span className="float-right text-ink-3 transition-transform duration-200 ease-out group-open:rotate-45">
             +
           </span>
         </summary>
