@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Leash mark: a collar (ring) and the line that holds it. Same as <Logo /> in ui.tsx. -->
+  <rect width="32" height="32" rx="9" fill="#0f1222"/>
+  <circle cx="13" cy="19" r="5.5" fill="none" stroke="#fff" stroke-width="2.4"/>
+  <path d="M17 15 L24 8" stroke="#6f7dff" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="24.5" cy="7.5" r="2" fill="#6f7dff"/>
+</svg>
