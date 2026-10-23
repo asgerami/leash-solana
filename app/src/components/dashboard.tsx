@@ -10,6 +10,7 @@ import { Landing } from "./landing";
 import { Merchants } from "./merchants";
 import { Overview } from "./overview";
 import { Pending } from "./pending";
+import { Playground } from "./playground";
 import { Policy } from "./policy";
 import { SolNotice } from "./sol-notice";
 import { Toasts } from "./toasts";
@@ -38,6 +39,14 @@ export function Dashboard() {
             client={client}
             vaultAddress={vaultAddress}
             state={state}
+            {...actions}
+          />
+          <Playground
+            client={client}
+            vaultAddress={vaultAddress}
+            vault={state.vault}
+            merchants={state.merchants}
+            refresh={refresh}
             {...actions}
           />
           <Activity activity={state.activity} />

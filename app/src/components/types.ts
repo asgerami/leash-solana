@@ -6,4 +6,6 @@ export interface ActionProps {
   busy: string | null;
   /** Shows an error toast (for input validation). */
   fail: (text: string) => void;
+  /** Shows a success toast (for results that are not a single transaction). */
+  notify: (text: string) => void;
 }

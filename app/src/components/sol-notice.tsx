@@ -1,10 +1,12 @@
 "use client";
 
-// Every transaction costs a tiny SOL fee. New devnet wallets have none, so offer an airdrop.
+// Every transaction costs a tiny SOL fee. New devnet wallets have none, so offer test funds
+// from the demo faucet (the public devnet faucet is usually rate-limited).
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { requestTestFunds } from "@/lib/demoApi";
 import { usePolling } from "@/lib/usePolling";
 import { Button } from "./ui";
 
@@ -25,28 +27,32 @@ export function SolNotice() {
 
   usePolling(load, 30_000);
 
+  // Live updates: the RPC pushes the new balance as soon as SOL arrives (e.g. from the
+  // faucet), so the notice disappears without waiting for the next poll.
+  useEffect(() => {
+    if (!publicKey) return;
+    const id = connection.onAccountChange(publicKey, (account) =>
+      setSol(account.lamports / LAMPORTS_PER_SOL)
+    );
+    return () => {
+      connection.removeAccountChangeListener(id);
+    };
+  }, [connection, publicKey]);
+
   async function airdrop() {
     if (!publicKey) return;
-    setStatus("Requesting…");
+    setStatus("Sending…");
     try {
-      const signature = await connection.requestAirdrop(
-        publicKey,
-        LAMPORTS_PER_SOL
-      );
-      await connection.confirmTransaction(
-        { signature, ...(await connection.getLatestBlockhash()) },
-        "confirmed"
-      );
+      await requestTestFunds(publicKey);
       setStatus(null);
       await load();
-    } catch {
-      setStatus(
-        "The faucet refused (rate limit). Use faucet.solana.com instead."
-      );
+    } catch (e) {
+      setStatus(String((e as Error).message));
     }
   }
 
-  if (!publicKey || sol === null || sol >= 0.05) return null;
+  // 0.01 SOL covers creating a vault (~0.006 SOL of rent and fees); the faucet sends 0.03.
+  if (!publicKey || sol === null || sol >= 0.01) return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
       <span>
@@ -59,7 +65,7 @@ export function SolNotice() {
         onClick={airdrop}
         disabled={!!status}
       >
-        Request 1 SOL airdrop
+        Get test SOL
       </Button>
       <a
         className="underline"

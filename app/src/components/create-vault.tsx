@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { LeashClient, parseUsdc } from "@leash/sdk";
 import { DEFAULT_MINT } from "@/lib/config";
+import { QuickStart } from "./quick-start";
 import { Button, Card, Field, Input } from "./ui";
 import type { ActionProps } from "./types";
 
@@ -13,6 +14,7 @@ export function CreateVault({
   run,
   busy,
   fail,
+  notify,
 }: { client: LeashClient } & ActionProps) {
   const [agent, setAgent] = useState("");
   const [mint, setMint] = useState(DEFAULT_MINT.toBase58());
@@ -44,9 +46,16 @@ export function CreateVault({
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-12">
+    <div className="mx-auto max-w-xl space-y-4 px-4 py-12">
+      <QuickStart
+        client={client}
+        run={run}
+        busy={busy}
+        fail={fail}
+        notify={notify}
+      />
       <Card
-        title="Create your vault"
+        title="Or set up your own vault"
         subtitle="One vault per wallet. You stay the owner; the agent key can only spend within these rules."
       >
         <p className="mb-4 text-xs text-zinc-500">

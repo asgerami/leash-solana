@@ -49,5 +49,10 @@ export function useAction(onDone: () => void) {
     [push]
   );
 
-  return { busy, toasts, run, fail };
+  const notify = useCallback(
+    (text: string) => push({ kind: "success", text }),
+    [push]
+  );
+
+  return { busy, toasts, run, fail, notify };
 }
