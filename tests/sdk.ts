@@ -38,6 +38,7 @@ describe("sdk", () => {
     new anchor.AnchorProvider(connection, new anchor.Wallet(agent), opts)
   );
   const vault = ownerClient.vaultOf(owner.publicKey);
+  let mint: PublicKey;
 
   async function airdrop(to: PublicKey) {
     const sig = await connection.requestAirdrop(to, 2 * LAMPORTS_PER_SOL);
@@ -50,7 +51,7 @@ describe("sdk", () => {
   before(async () => {
     await airdrop(owner.publicKey);
     await airdrop(agent.publicKey);
-    const mint = await createMint(connection, owner, owner.publicKey, null, 6);
+    mint = await createMint(connection, owner, owner.publicKey, null, 6);
     const ownerAta = await getOrCreateAssociatedTokenAccount(
       connection,
       owner,
@@ -170,5 +171,40 @@ describe("sdk", () => {
       "paymentPending",
       "paymentApproved",
     ]);
+  });
+
+  it("explains an empty wallet in plain words", async () => {
+    // A brand-new wallet with no SOL: the RPC refuses the transaction before it runs.
+    const broke = new LeashClient(
+      new anchor.AnchorProvider(
+        connection,
+        new anchor.Wallet(Keypair.generate()),
+        opts
+      )
+    );
+    let thrown: unknown;
+    try {
+      await broke.initializeVault({
+        agent: agent.publicKey,
+        mint,
+        perTxCap: parseUsdc("10"),
+        dailyCap: parseUsdc("25"),
+        approvalThreshold: parseUsdc("5"),
+      });
+    } catch (e) {
+      thrown = e;
+    }
+    expect(describeError(thrown)).to.match(/enough devnet SOL/);
+  });
+
+  it("explains a deposit larger than the wallet's USDC", async () => {
+    // The owner deposited all 50 test USDC in `before`, so this one has nothing to send.
+    let thrown: unknown;
+    try {
+      await ownerClient.deposit(vault, parseUsdc("1"));
+    } catch (e) {
+      thrown = e;
+    }
+    expect(describeError(thrown)).to.match(/enough test USDC/);
   });
 });

@@ -78,7 +78,7 @@ To run the agent demo, follow [`DEMO.md`](DEMO.md).
 
 ## Status
 
-- Program, SDK, dashboard and demo agent: done and tested (31 TypeScript tests, 4 Rust unit
+- Program, SDK, dashboard and demo agent: done and tested (33 TypeScript tests, 4 Rust unit
   tests, plus a browser run of the dashboard).
 - Deployed to devnet (program id above).
 

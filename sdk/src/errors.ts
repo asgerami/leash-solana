@@ -103,8 +103,49 @@ export function decodeLeashError(err: unknown): LeashErrorInfo | null {
   return null;
 }
 
+/**
+ * Plain-language versions of common wallet and network failures. These are not Leash
+ * errors, but they are what a first-time user hits (e.g. an empty wallet on devnet).
+ */
+const COMMON_FAILURES: [RegExp, string][] = [
+  [
+    /no record of a prior credit|insufficient lamports|insufficient funds for (fee|rent)/i,
+    "Your wallet doesn't have enough devnet SOL to pay the network fee. Get test funds first.",
+  ],
+  [
+    /Error: insufficient funds/i,
+    "There isn't enough test USDC for this transfer.",
+  ],
+  [/user rejected|rejected the request/i, "You cancelled the request in your wallet."],
+  [
+    /blockhash not found|block height exceeded/i,
+    "The transaction expired before it landed. Please try again.",
+  ],
+  [
+    /\b429\b|too many requests/i,
+    "The Solana RPC is rate-limiting requests. Wait a few seconds and try again.",
+  ],
+];
+
+/** Matches a failure against COMMON_FAILURES, looking at its message and program logs. */
+export function describeCommonFailure(err: unknown): string | null {
+  const logs = (err as { logs?: unknown })?.logs;
+  const text = [
+    String((err as Error)?.message ?? err),
+    ...(Array.isArray(logs) ? logs.map(String) : []),
+  ].join("\n");
+  for (const [pattern, friendly] of COMMON_FAILURES) {
+    if (pattern.test(text)) return friendly;
+  }
+  return null;
+}
+
 /** One line for logs and toasts: "ExceedsDailyCap (6007): Payment would exceed the daily cap". */
 export function describeError(err: unknown): string {
+  // Leash and Anchor errors carry their own codes, so check the common failures first:
+  // an SPL Token "insufficient funds" (0x1) would otherwise be misread as error code 1.
+  const common = describeCommonFailure(err);
+  if (common) return common;
   const info = decodeLeashError(err);
   if (info) return `${info.name} (${info.code}): ${info.message}`;
   return String((err as Error)?.message ?? err);
