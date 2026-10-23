@@ -47,7 +47,7 @@ export function Overview({
         <div>
           <Eyebrow>Vault balance</Eyebrow>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-[52px] font-semibold leading-none tracking-[-0.03em]">
+            <span className="font-display text-[46px] leading-none tabular-nums">
               {formatUsdc(balance)}
             </span>
             <span className="text-[15px] font-medium text-ink-3">USDC</span>

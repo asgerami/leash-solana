@@ -48,7 +48,7 @@ export function CreateVault({
   return (
     <div className="mx-auto max-w-2xl px-4 py-14 sm:py-20">
       <div className="animate-rise text-center">
-        <h1 className="font-display text-[44px] leading-[1.02] sm:text-[56px]">
+        <h1 className="font-display text-[34px] leading-[1.05] sm:text-[44px]">
           Set up your vault.
         </h1>
         <p className="mx-auto mt-3 max-w-md text-[14px] text-ink-2">

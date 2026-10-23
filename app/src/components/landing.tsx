@@ -54,7 +54,7 @@ export function Landing() {
       {/* Hero: the pitch on the left, a replay of the demo agent on the right. */}
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
         <div className="animate-hero">
-          <h1 className="text-balance font-display text-[50px] leading-[1] tracking-[-0.01em] text-ink sm:text-[68px]">
+          <h1 className="font-display text-[34px] leading-[1.04] text-ink sm:text-[50px]">
             Give your AI agent a wallet.
             <br />
             Keep it on a leash.
@@ -94,7 +94,7 @@ export function Landing() {
         className="scroll-mt-20 border-t border-line bg-surface/60"
       >
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-          <h2 className="max-w-3xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
+          <h2 className="max-w-3xl font-display text-[30px] leading-[1.1] sm:text-[40px]">
             Your agent asks. The program decides.
           </h2>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
@@ -109,7 +109,7 @@ export function Landing() {
       {/* The rules, each with what happens when the agent breaks it. */}
       <section id="rules" className="scroll-mt-20 border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-          <h2 className="max-w-3xl font-display text-[40px] leading-[1.05] sm:text-[52px]">
+          <h2 className="max-w-3xl font-display text-[30px] leading-[1.1] sm:text-[40px]">
             The rules, and what happens when the agent breaks them.
           </h2>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
@@ -123,7 +123,7 @@ export function Landing() {
       {/* Closing CTA */}
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-20 sm:px-6 md:flex-row md:items-center">
-          <h2 className="max-w-2xl font-display text-[38px] leading-[1.05] sm:text-[48px]">
+          <h2 className="max-w-2xl font-display text-[28px] leading-[1.1] sm:text-[36px]">
             A compromised agent can only do what the chain allows.
           </h2>
           <Button size="lg" variant="accent" onClick={connect}>

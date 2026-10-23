@@ -36,9 +36,9 @@
   --color-console: #0d1020;
   --color-console-line: #22263a;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: 0 1px 0 rgb(15 18 34 / 0.04), 0 1px 3px rgb(15 18 34 / 0.04);
   --shadow-lift: 0 1px 0 rgb(15 18 34 / 0.04),
@@ -74,6 +74,13 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Headlines use Archivo's expanded width: wide, heavy and tight, like Solana's Monument. */
+.font-display {
+  font-stretch: 125%;
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
 
 ::selection {
