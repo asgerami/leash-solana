@@ -410,3 +410,12 @@ export class LeashClient {
     return v;
   }
 }
+
+/**
+ * Today's spend as the dashboard should show it. `spent_today` only resets on the vault's next
+ * payment (see `roll_day` in the program), so if the stored day is not today it is really 0.
+ */
+export function spentToday(vault: VaultAccount, now = Date.now()): BN {
+  const today = Math.floor(now / 1000 / 86_400);
+  return vault.currentDay.toNumber() === today ? vault.spentToday : new BN(0);
+}

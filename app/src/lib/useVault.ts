@@ -113,8 +113,5 @@ export function useVault() {
   return { client, wallet, vaultAddress, state, error, refresh };
 }
 
-/** spent_today only resets on the next payment, so show 0 if the stored day is not today. */
-export function spentToday(vault: VaultAccount): BN {
-  const today = Math.floor(Date.now() / 1000 / 86_400);
-  return vault.currentDay.toNumber() === today ? vault.spentToday : new BN(0);
-}
+/** Today's spend (0 if the vault's stored day is not today). Shared with the Android app. */
+export { spentToday } from "@leash/sdk";
