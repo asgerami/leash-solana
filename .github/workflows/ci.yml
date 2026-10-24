@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOLANA_VERSION: v4.3.1
+  SOLANA_VERSION: v4.3.0
   ANCHOR_VERSION: v1.2.1
 
 jobs:
@@ -45,13 +45,17 @@ jobs:
 
       - name: Install the Solana CLI (Agave)
         run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/${SOLANA_VERSION}/install)"
+          curl -sSfL "https://release.anza.xyz/${SOLANA_VERSION}/install" -o /tmp/solana-install.sh
+          sh /tmp/solana-install.sh
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
 
+      # The CLI needs a newer Rust than the 1.89 the program pins (rust-toolchain.toml), so it
+      # is built with stable Rust.
       - name: Install the Anchor CLI
         run: |
           if ! anchor --version 2>/dev/null | grep -q "${ANCHOR_VERSION#v}"; then
-            cargo install --git https://github.com/otter-sec/anchor --tag "$ANCHOR_VERSION" anchor-cli --locked --force
+            rustup toolchain install stable --profile minimal
+            cargo +stable install --git https://github.com/otter-sec/anchor --tag "$ANCHOR_VERSION" anchor-cli --locked --force
           fi
           anchor --version
 
