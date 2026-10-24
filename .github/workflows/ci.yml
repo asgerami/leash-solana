@@ -1,5 +1,7 @@
 # Checks every push: the program and its tests, the web dashboard, and the Android app.
 # The Android job also builds an installable APK, attached to the run as "leash-android".
+# When a GitHub release is published, the APK is also attached to the release, so anyone can
+# download it without a GitHub account.
 
 name: CI
 
@@ -8,6 +10,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -91,6 +95,8 @@ jobs:
   android:
     name: Android app (APK)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to attach the APK to a release
     timeout-minutes: 60
     defaults:
       run:
@@ -142,3 +148,12 @@ jobs:
           name: leash-android
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Attach the APK to the release
+        if: github.event_name == 'release'
+        working-directory: mobile/android/app/build/outputs/apk/release
+        run: |
+          cp app-release.apk "leash-${{ github.event.release.tag_name }}.apk"
+          gh release upload "${{ github.event.release.tag_name }}" "leash-${{ github.event.release.tag_name }}.apk" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
