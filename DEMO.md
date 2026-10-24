@@ -72,9 +72,33 @@ dashboard or use a fresh vault (a different owner wallet).
 
 Live at **https://leash-solana.vercel.app** (Vercel, root directory `app`).
 
-Vercel's free tier: import the repo, set **Root Directory** to `app`, and add the two
-`NEXT_PUBLIC_*` variables from `app/.env.example`. Use a free RPC (the public devnet endpoint,
-or a free Helius/QuickNode devnet key) for `NEXT_PUBLIC_RPC_URL`.
+Vercel's free tier: import the repo and set **Root Directory** to `app`. Environment variables:
+
+| Name | Value | Visible to the browser? |
+| --- | --- | --- |
+| `NEXT_PUBLIC_RPC_URL` | a free devnet RPC (Helius/QuickNode), or the public endpoint | yes (mark it "Config") |
+| `NEXT_PUBLIC_USDC_MINT` | the mock USDC mint the faucet hands out | yes |
+| `DEMO_AGENT_SECRET_KEY` | the demo agent's keypair, as a JSON array (`agent/.keys/agent.json`) | **no** |
+| `DEMO_FAUCET_SECRET_KEY` | the faucet's keypair, as a JSON array (mint authority of the mock USDC) | **no** |
+
+The two secret keys must never get a `NEXT_PUBLIC_` prefix. Redeploy after changing variables.
+Keep a little devnet SOL in the faucet wallet (each visitor gets 0.03 SOL).
+
+## Android app
+
+`mobile/` is the owner's app for Android (Expo / React Native, Mobile Wallet Adapter).
+
+- **Get the APK**: every push to `main` builds one in GitHub Actions (CI workflow, artifact
+  `leash-android`). Download it on an Android phone and install it (allow "install unknown apps").
+- **Wallet**: any Mobile Wallet Adapter wallet set to devnet: Seed Vault on a Seeker, Phantom or
+  Solflare.
+- **Demo on the phone**: connect, get test funds, create the vault, then tap "Buy a dataset,
+  8 USDC". The payment appears under Approvals; approve it in the wallet app. "Pay a stranger"
+  and "Overspend" show the chain blocking the agent, with the error code in Activity.
+- **Develop**: `cd mobile && npm install`, then `npx expo run:android` with a device or emulator
+  attached (Expo Go does not work: Mobile Wallet Adapter needs native code).
+- **RPC**: the APK uses the public devnet RPC unless the repository secret `EXPO_PUBLIC_RPC_URL`
+  is set (e.g. the same Helius devnet URL as the dashboard).
 
 ## Local rehearsal (no faucet, no internet)
 

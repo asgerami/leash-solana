@@ -214,6 +214,13 @@ Skipping simulation never weakens the rules: the program checks everything eithe
 - **`@leash/sdk`** (`sdk/`): fills in accounts, passes `pending_payment` only when the amount is
   above the threshold, decodes errors and rebuilds activity from transactions.
 - **Dashboard** (`app/`): the owner's UI. It signs owner instructions with the owner's wallet.
+  On Android Chrome it also offers Mobile Wallet Adapter, so a phone's wallet app can sign.
+- **Android app** (`mobile/`): the owner's phone UI (Expo / React Native). It connects the
+  phone's wallet with Mobile Wallet Adapter and sends owner instructions (approve, reject,
+  pause, unpause, setup) with the wallet's sign-and-send. It uses the same `@leash/sdk`.
+- **Hosted demo API** (`app/src/app/api/`): a faucet (test SOL and mock USDC) and the shared
+  demo agent, which calls `agent_pay` on a visitor's vault. It holds only the demo agent's and
+  faucet's keys; the program still decides every payment.
 - **Mock merchant** (`agent/src/merchant.ts`): answers `402 Payment Required` with an invoice
   (`pay_to`, amount, `memo` = order id). Before delivering, it reads the vault's recent
   transactions and looks for a `PaymentExecuted` or `PaymentApproved` event paying it at least

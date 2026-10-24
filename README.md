@@ -1,5 +1,7 @@
 # Leash on Solana
 
+[![CI](https://github.com/asgerami/leash-solana/actions/workflows/ci.yml/badge.svg)](https://github.com/asgerami/leash-solana/actions/workflows/ci.yml)
+
 **Give your AI agent a wallet. Keep it on a leash.**
 
 Leash is an Anchor program that holds USDC in a PDA vault and lets an AI agent spend it only
@@ -24,6 +26,12 @@ Built for the Dev3Pack Hackathon 2026 (Addis Ababa Build Station). Runs on devne
 
 **Live dashboard:** https://leash-solana.vercel.app (connect a wallet set to Devnet)
 
+**Android app:** approve your agent's payments and flip the kill switch from your phone, with
+any Mobile Wallet Adapter wallet (Seed Vault on Seeker, Phantom, Solflare). Every CI run builds
+the APK ([how to install](DEMO.md#android-app)).
+
+![Leash on Android: connect, set up, approve, kill switch](docs/mobile.png)
+
 **Devnet program:** [`9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`](https://explorer.solana.com/address/9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9?cluster=devnet)
 
 ## How it fits together
@@ -44,7 +52,7 @@ Built for the Dev3Pack Hackathon 2026 (Addis Ababa Build Station). Runs on devne
  └─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-All three clients use one TypeScript SDK (`sdk/`). The dashboard rebuilds the vault's history
+All the clients (dashboard, Android app, agent, merchant) use one TypeScript SDK (`sdk/`). The dashboard rebuilds the vault's history
 from the chain alone, including blocked attempts and the reason the program gave.
 
 ## Repository
@@ -54,7 +62,8 @@ from the chain alone, including blocked attempts and the reason the program gave
 | `programs/leash/` | The Anchor program. `instructions/agent_pay.rs` is the core. |
 | `tests/` | End-to-end tests for the program and the SDK (localnet). |
 | `sdk/` | `@leash/sdk`: client, PDAs, amounts, error decoding, on-chain activity. |
-| `app/` | Next.js dashboard with wallet adapter. |
+| `app/` | Next.js dashboard with wallet adapter, plus the hosted demo API (faucet, demo agent). |
+| `mobile/` | Android app (Expo / React Native) for owners, with Mobile Wallet Adapter. |
 | `agent/` | Demo AI agent (scripted, or Claude) and the mock x402-style merchant. |
 | `scripts/` | Devnet deploy, mock USDC, IDL sync, local test runner. |
 
@@ -81,12 +90,14 @@ To run the agent demo, follow [`DEMO.md`](DEMO.md).
 - Program, SDK, dashboard and demo agent: done and tested (33 TypeScript tests, 4 Rust unit
   tests, plus a browser run of the dashboard).
 - Deployed to devnet (program id above).
+- Android app: built and typechecked in CI on every push; APK attached to each run.
 
 ## Roadmap
 
 - x402 facilitator support, so any x402 merchant can be paid through a Leash vault.
 - Per-merchant limits, expiring allowlist entries, multiple agents per vault.
-- Approve pending payments from your phone (Solana Mobile).
+- Push notifications on the phone when the agent asks for an approval.
+- Publish the Android app on the Solana Mobile dApp Store.
 
 ## License
 
