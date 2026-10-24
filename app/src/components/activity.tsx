@@ -16,9 +16,13 @@ import {
   LockKeyhole,
   X,
 } from "lucide-react";
-import { ActivityItem } from "@leash/sdk";
+import {
+  ActivityItem,
+  describeActivity,
+  FeedIcon,
+  RowTone,
+} from "@leash/sdk";
 import { explorerUrl } from "@/lib/config";
-import { describeActivity, FeedIcon, RowTone } from "@/lib/describe";
 import { Card, cx } from "./ui";
 
 const ICON: Record<RowTone, React.ReactNode> = {

@@ -6,5 +6,6 @@ export * from "./units";
 export * from "./errors";
 export * from "./client";
 export * from "./activity";
+export * from "./describe";
 export type { Leash } from "./idl/leash";
 export { default as LEASH_IDL } from "./idl/leash.json";

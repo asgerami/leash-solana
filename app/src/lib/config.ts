@@ -23,8 +23,5 @@ export function explorerUrl(kind: "tx" | "address", value: string): string {
   return `https://explorer.solana.com/${kind}/${value}?${cluster}`;
 }
 
-/** "AbCd…WxYz" */
-export function shortKey(key: PublicKey | string): string {
-  const s = key.toString();
-  return `${s.slice(0, 4)}…${s.slice(-4)}`;
-}
+/** "AbCd…WxYz" (shared with the Android app through the SDK). */
+export { shortKey } from "@leash/sdk";

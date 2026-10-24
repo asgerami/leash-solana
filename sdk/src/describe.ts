@@ -1,9 +1,16 @@
 // Turns raw on-chain activity (events, failed transactions) into readable feed rows.
+// Shared by the web dashboard and the Android app, so both say exactly the same thing.
 
 import { BN } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
-import { ActivityItem, formatUsdc } from "@leash/sdk";
-import { shortKey } from "./config";
+import { ActivityItem } from "./activity";
+import { formatUsdc } from "./units";
+
+/** Short form of an address for display, e.g. "Hjmp…6Gqx". */
+export function shortKey(key: PublicKey | string): string {
+  const s = key.toString();
+  return `${s.slice(0, 4)}…${s.slice(-4)}`;
+}
 
 export type RowTone = "paid" | "pending" | "blocked" | "info";
 
