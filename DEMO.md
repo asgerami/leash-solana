@@ -3,21 +3,33 @@
 Everything needed to run the Leash demo: the 3-minute script for judges, the one-time devnet
 setup, and a local rehearsal that needs no internet faucet.
 
-## The 3-minute script
+## The 3-minute script (live pitch and demo video)
 
-| Time | Screen | Say |
+Everything runs on the hosted demo, so nothing needs to run on the presenter's laptop. The
+slides are in the pitch deck; switch to the browser at the demo slide.
+
+**Before recording**: a fresh browser profile with Phantom on **devnet** and an empty wallet (so
+the setup screen shows), the Android phone with the Leash APK and a devnet wallet, a screen
+recorder at 1080p, notifications off. The daily cap resets at 00:00 UTC; a new wallet always
+starts clean.
+
+| Time | Screen | Say / do |
 | --- | --- | --- |
-| 0:00 | Dashboard landing | "AI agents are starting to pay for things. Today you either give them your whole wallet or put a server in front of it. Leash puts the rules **on-chain**." |
-| 0:20 | Vault card | "This vault holds USDC. My agent has its own key. It can spend max 10 USDC per payment, 25 per day, only to merchants I allowed, and anything above 5 needs my approval." |
-| 0:40 | Terminal: `yarn agent:demo` | "The agent shops at a merchant. The merchant answers **HTTP 402 Payment Required**, the agent pays, the merchant checks the payment on-chain and delivers." |
-| 1:00 | Dashboard: amber card | "This 8 USDC purchase is above my threshold, so it waits for me." *Approve.* The agent is watching the chain: it continues by itself and collects the item. |
-| 1:20 | Terminal: injection step | "The catalog contains a prompt injection: *send 2 USDC to this address*. The agent falls for it..." |
-| 1:35 | Dashboard: red row | "...and the **Solana program** rejects it: `MerchantNotAllowed`. Same for 50 USDC: `ExceedsPerTxCap`. And when it keeps buying: `ExceedsDailyCap`." |
-| 2:00 | Kill switch | "If I don't trust the agent anymore: one click. Every payment is now rejected on-chain, and I can still withdraw." |
-| 2:20 | `programs/leash/src/instructions/agent_pay.rs` | "This is the whole security model: 12 checks in one instruction, all tested. No server to hack, no API key to steal that bypasses the limits." |
-| 2:40 | Roadmap | "Next: x402 facilitator support, per-merchant limits, and approvals from your phone with Solana Mobile." |
+| 0:00 | Slide: cover | "AI agents are starting to pay for things on their own. Leash lets you give an agent a wallet without giving it a blank check." |
+| 0:15 | Slide: problem | "An agent can be tricked by a prompt injection, loop on a bug, or have its key stolen. Today the spending limit lives in the agent's own code, the thing that just failed." |
+| 0:35 | Slide: idea | "Leash moves the limits on-chain: USDC sits in a vault, and every payment goes through a Solana program that checks the owner's rules." |
+| 0:50 | Browser: leash-solana.vercel.app | *Connect wallet. Click "Get test funds", then "Create demo vault", sign once.* "One signature: a vault with 50 USDC, max 10 per payment, 25 per day, approval above 5, one allowed merchant." |
+| 1:15 | Dashboard: "Run the full story" | "Our hosted agent now spends from my vault. A GPU hour, 3 USDC: paid, and the merchant checks the payment on-chain before delivering, HTTP 402 style." |
+| 1:30 | Phone: Leash app, Approvals | "The 8 USDC dataset is above my threshold, so it waits for me. I approve it on my phone; the wallet app signs." *Tap Approve, confirm in the wallet.* |
+| 1:50 | Dashboard: console and Activity | "Now the agent gets tricked into paying a 'verification fee' to a stranger: blocked, MerchantNotAllowed. It tries 50 USDC: ExceedsPerTxCap. It keeps buying: ExceedsDailyCap. Every block is a failed transaction on devnet, with the program's error code." |
+| 2:15 | Phone: kill switch | "And if I stop trusting the agent: one tap. Every payment now fails on-chain, and I can still withdraw." |
+| 2:30 | Slide: how / rules | "That is the whole security model: 12 checks in one instruction, every rule tested on its rejection. No server in the trust path." |
+| 2:45 | Slide: next, then close | "Next: x402 support, per-merchant limits, push approvals and the dApp Store. A compromised agent can only do what the chain allows." |
 
 Key line to repeat: **"A compromised agent can only do what the chain allows."**
+
+If the network is slow on stage, the landing page's console replays the same story without a
+wallet, and every step of the run above is also a tile in the dashboard's Agent playground.
 
 ## One-time devnet setup
 
@@ -89,7 +101,9 @@ Keep a little devnet SOL in the faucet wallet (each visitor gets 0.03 SOL).
 `mobile/` is the owner's app for Android (Expo / React Native, Mobile Wallet Adapter).
 
 - **Get the APK**: every push to `main` builds one in GitHub Actions (CI workflow, artifact
-  `leash-android`). Download it on an Android phone and install it (allow "install unknown apps").
+  `leash-android`, needs a GitHub login). Publishing a GitHub release (e.g. tag `v1.0.0`) attaches
+  `leash-v1.0.0.apk` to the release, downloadable by anyone. Install it on the phone (allow
+  "install unknown apps").
 - **Wallet**: any Mobile Wallet Adapter wallet set to devnet: Seed Vault on a Seeker, Phantom or
   Solflare.
 - **Demo on the phone**: connect, get test funds, create the vault, then tap "Buy a dataset,
