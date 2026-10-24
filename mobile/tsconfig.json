@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@leash/sdk": ["../sdk/src"],
+      "@anchor-lang/core": ["./node_modules/@anchor-lang/core"],
+      "@solana/spl-token": ["./node_modules/@solana/spl-token"],
+      "@solana/web3.js": ["./node_modules/@solana/web3.js"],
+      "bn.js": ["./node_modules/@types/bn.js"],
+      "buffer": ["./node_modules/buffer"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"]
+}

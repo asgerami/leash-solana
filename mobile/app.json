@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Leash",
+    "slug": "leash",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "leash",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f3f4f6",
+    "android": {
+      "package": "com.leashsolana.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f1222"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#f3f4f6"
+        }
+      ]
+    ]
+  }
+}
