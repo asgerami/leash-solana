@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   title: "Leash: on-chain spending limits for AI agents",
   description:
     "Give your AI agent a wallet and keep it on a leash. Spending limits, allowlists, approvals and a kill switch, enforced by a Solana program.",
+};
+
+// Matches the page background, so the phone's status bar blends in.
+export const viewport: Viewport = {
+  themeColor: "#f3f4f6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
