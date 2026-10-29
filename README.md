@@ -68,6 +68,7 @@ from the chain alone, including blocked attempts and the reason the program gave
 | `scripts/` | Devnet deploy, mock USDC, IDL sync, local test runner. |
 
 Docs: [`SPEC.md`](SPEC.md) (accounts, every check, errors, events),
+[`SECURITY.md`](SECURITY.md) (every attack we considered and what stops it),
 [`DEMO.md`](DEMO.md) (demo script and setup), [`HACKATHON.md`](HACKATHON.md) (context).
 
 ## Quick start
@@ -87,7 +88,7 @@ To run the agent demo, follow [`DEMO.md`](DEMO.md).
 
 ## Status
 
-- Program, SDK, dashboard and demo agent: done and tested (33 TypeScript tests, 4 Rust unit
+- Program, SDK, dashboard and demo agent: done and tested (34 TypeScript tests, 4 Rust unit
   tests, plus a browser run of the dashboard).
 - Deployed to devnet (program id above).
 - Android app: built and typechecked in CI on every push; APK attached to each run.
