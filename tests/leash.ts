@@ -372,6 +372,25 @@ describe("leash", () => {
       );
     });
 
+    it("refuses to pay an approval into an account that is not the merchant's", async () => {
+      // Even the owner's approval can only pay the merchant the agent asked to pay.
+      await expectError(
+        program.methods
+          .approvePayment()
+          .accountsPartial({
+            owner: owner.publicKey,
+            vault,
+            agent: agent.publicKey,
+            pendingPayment: pendingAddress(new BN(0)),
+            mint,
+            merchantTokenAccount: agentTokenAccount,
+            tokenProgram: TOKEN_PROGRAM_ID,
+          })
+          .rpc(),
+        "MerchantNotAllowed"
+      );
+    });
+
     it("pays the merchant when the owner approves, and closes the pending account", async () => {
       const before = await balance(merchantTokenAccount);
       const sig = await program.methods
