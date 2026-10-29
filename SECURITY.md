@@ -50,6 +50,10 @@ Program: `programs/leash/src/`. Every check is described in [`SPEC.md`](SPEC.md)
 - **Web dashboard and Android app.** They only build transactions for the owner's wallet to sign;
   the wallet shows what is signed. A compromised frontend could ask the owner to sign something
   harmful (as with any dApp), but it cannot move funds by itself. Both are open source.
+- **Approval Blinks** (`/api/actions/approval`). The server only builds an unsigned transaction
+  for the wallet that asks, and refuses unless it is the vault's owner. Even if it built a
+  transaction for someone else, the program requires the owner's signature (attack 7). Anyone
+  holding the link can see the payment's details, which are public on-chain anyway.
 - **Hosted demo API** (`app/src/app/api/`). It holds two devnet keys: the shared demo agent and the
   faucet. If the server were compromised, the demo agent key is bound by each vault's rules like
   any agent (attacks 1 to 8), and owners can rotate away from it. The faucet only holds devnet

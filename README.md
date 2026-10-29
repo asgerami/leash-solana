@@ -26,6 +26,9 @@ Built for the Dev3Pack Hackathon 2026 (Addis Ababa Build Station). Runs on devne
 
 **Live dashboard:** https://leash-solana.vercel.app (connect a wallet set to Devnet)
 
+**Approve from anywhere:** every payment waiting for approval has a Blink (Solana Action) link.
+Open it on any device and approve or reject with any Solana wallet, no app needed.
+
 **Android app:** approve your agent's payments and flip the kill switch from your phone, with
 any Mobile Wallet Adapter wallet (Seed Vault on Seeker, Phantom, Solflare). Every CI run builds
 the APK ([how to install](DEMO.md#android-app)).

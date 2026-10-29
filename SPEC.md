@@ -218,6 +218,11 @@ Skipping simulation never weakens the rules: the program checks everything eithe
 - **Android app** (`mobile/`): the owner's phone UI (Expo / React Native). It connects the
   phone's wallet with Mobile Wallet Adapter and sends owner instructions (approve, reject,
   pause, unpause, setup) with the wallet's sign-and-send. It uses the same `@leash/sdk`.
+- **Approval Blinks** (`app/src/app/api/actions/approval`, `/actions.json`): a Solana Action per
+  pending payment. GET describes it (amount, merchant, memo) with Approve and Reject buttons;
+  POST returns an unsigned `approve_payment` or `reject_payment` transaction for the wallet that
+  asks, refused unless that wallet is the vault's owner. The server never signs; the program
+  checks the owner's signature as usual. Share links open on dial.to with any wallet.
 - **Hosted demo API** (`app/src/app/api/`): a faucet (test SOL and mock USDC) and the shared
   demo agent, which calls `agent_pay` on a visitor's vault. It holds only the demo agent's and
   faucet's keys; the program still decides every payment.
