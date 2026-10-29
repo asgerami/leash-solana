@@ -253,6 +253,40 @@ export class LeashClient {
     vault: PublicKey,
     pendingPayment: PublicKey
   ): Promise<string> {
+    return (await this.approvePaymentCall(vault, pendingPayment)).rpc();
+  }
+
+  async rejectPayment(
+    vault: PublicKey,
+    pendingPayment: PublicKey
+  ): Promise<string> {
+    return (await this.rejectPaymentCall(vault, pendingPayment)).rpc();
+  }
+
+  /**
+   * The same approval as an unsigned transaction, for the owner's wallet to sign somewhere
+   * else (a Blink: the hosted server builds it, the owner signs it in their wallet).
+   */
+  async approvePaymentTransaction(
+    vault: PublicKey,
+    pendingPayment: PublicKey
+  ): Promise<Transaction> {
+    return (await this.approvePaymentCall(vault, pendingPayment)).transaction();
+  }
+
+  /** The rejection as an unsigned transaction (see `approvePaymentTransaction`). */
+  async rejectPaymentTransaction(
+    vault: PublicKey,
+    pendingPayment: PublicKey
+  ): Promise<Transaction> {
+    return (await this.rejectPaymentCall(vault, pendingPayment)).transaction();
+  }
+
+  /** approve_payment with every account filled in, ready to `.rpc()` or `.transaction()`. */
+  private async approvePaymentCall(
+    vault: PublicKey,
+    pendingPayment: PublicKey
+  ) {
     const v = await this.mustFetchVault(vault);
     const pending = await this.program.account.pendingPayment.fetch(
       pendingPayment
@@ -269,24 +303,18 @@ export class LeashClient {
         merchantTokenAccount: to.address,
         tokenProgram: to.tokenProgram,
       })
-      .preInstructions([to.create])
-      .rpc();
+      .preInstructions([to.create]);
   }
 
-  async rejectPayment(
-    vault: PublicKey,
-    pendingPayment: PublicKey
-  ): Promise<string> {
+  /** reject_payment with every account filled in. */
+  private async rejectPaymentCall(vault: PublicKey, pendingPayment: PublicKey) {
     const v = await this.mustFetchVault(vault);
-    return this.program.methods
-      .rejectPayment()
-      .accountsPartial({
-        owner: this.wallet,
-        vault,
-        agent: v.agent,
-        pendingPayment,
-      })
-      .rpc();
+    return this.program.methods.rejectPayment().accountsPartial({
+      owner: this.wallet,
+      vault,
+      agent: v.agent,
+      pendingPayment,
+    });
   }
 
   async withdraw(vault: PublicKey, amount: BN): Promise<string> {
