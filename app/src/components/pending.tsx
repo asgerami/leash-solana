@@ -2,7 +2,13 @@
 
 import { ProgramAccount } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
-import { formatUsdc, LeashClient, PendingPaymentAccount } from "@leash/sdk";
+import {
+  approvalBlink,
+  formatUsdc,
+  LeashClient,
+  PendingPaymentAccount,
+} from "@leash/sdk";
+import { Share2 } from "lucide-react";
 import { Address, Card, Button, cx, StatusPill } from "./ui";
 import type { ActionProps } from "./types";
 
@@ -13,6 +19,8 @@ export function Pending({
   pending,
   run,
   busy,
+  notify,
+  fail,
 }: {
   client: LeashClient;
   vaultAddress: PublicKey;
@@ -97,6 +105,25 @@ export function Pending({
                 Reject
               </Button>
             </div>
+            {/* A Blink: approve from any wallet or device, e.g. a phone without the app. */}
+            <button
+              type="button"
+              className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-ink-3 underline-offset-2 hover:text-ink hover:underline"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    approvalBlink(window.location.origin, publicKey)
+                  );
+                  notify(
+                    "Approval link copied: open it on any device to decide"
+                  );
+                } catch {
+                  fail("Could not copy the link");
+                }
+              }}
+            >
+              <Share2 className="h-3.5 w-3.5" /> Copy approval link (Blink)
+            </button>
           </li>
         ))}
       </ul>

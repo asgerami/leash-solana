@@ -3,14 +3,15 @@
 
 import { ProgramAccount } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import {
+  approvalBlink,
   formatUsdc,
   LeashClient,
   PendingPaymentAccount,
   shortKey,
 } from "@leash/sdk";
-import { DEMO } from "../lib/config";
+import { DEMO, WEB_URL } from "../lib/config";
 import { colors } from "../lib/theme";
 import { Button, Card, StatusPill } from "./ui";
 
@@ -90,6 +91,24 @@ export function Approvals({
                     }
                   />
                 </View>
+                {/* A Blink: lets someone else (or another device) approve with any wallet. */}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    Share.share({
+                      message: `Approve ${amount} USDC for my AI agent: ${approvalBlink(
+                        WEB_URL,
+                        publicKey
+                      )}`,
+                    })
+                  }
+                  style={({ pressed }) => [
+                    styles.share,
+                    pressed && { opacity: 0.6 },
+                  ]}
+                >
+                  <Text style={styles.shareText}>Share approval link</Text>
+                </Pressable>
               </View>
             );
           })}
@@ -131,4 +150,10 @@ const styles = StyleSheet.create({
   id: { fontSize: 12, color: colors.ink3, fontFamily: "monospace" },
   meta: { fontSize: 13, color: colors.ink3 },
   actions: { flexDirection: "row", gap: 10, marginTop: 6 },
+  share: { alignSelf: "center", paddingVertical: 6, marginTop: 2 },
+  shareText: {
+    fontSize: 13,
+    color: colors.ink3,
+    textDecorationLine: "underline",
+  },
 });
