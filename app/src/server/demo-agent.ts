@@ -42,7 +42,7 @@ function keypairFromEnv(name: string): Keypair {
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw)));
 }
 
-function connection(): Connection {
+export function connection(): Connection {
   const url =
     process.env.RPC_URL ||
     process.env.NEXT_PUBLIC_RPC_URL ||
