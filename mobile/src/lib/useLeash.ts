@@ -31,12 +31,12 @@ export function useLeash() {
   const owner: PublicKey | null = account?.publicKey ?? null;
   const ownerKey = owner?.toBase58() ?? null;
 
-  // The wallet's signAndSendTransaction, kept in a ref so the client is not rebuilt on
-  // every render.
-  const signAndSend = useRef(wallet.signAndSendTransaction);
+  // The wallet's signAndSendTransactions, kept in a ref so the client is not rebuilt on
+  // every render. (Given one transaction, it returns one signature.)
+  const signAndSend = useRef(wallet.signAndSendTransactions);
   useEffect(() => {
-    signAndSend.current = wallet.signAndSendTransaction;
-  }, [wallet.signAndSendTransaction]);
+    signAndSend.current = wallet.signAndSendTransactions;
+  }, [wallet.signAndSendTransactions]);
 
   // A Leash client that signs with the phone's wallet app (the owner).
   const client = useMemo(
@@ -117,6 +117,8 @@ export function useLeash() {
     refresh,
     connect: wallet.connect,
     disconnect: wallet.disconnect,
+    /** Signs a message with the owner's wallet; returns what the wallet sends back. */
+    signMessage: (message: Uint8Array) => wallet.signMessages(message),
   };
 }
 

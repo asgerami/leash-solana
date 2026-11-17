@@ -7,3 +7,5 @@ ios/
 *.keystore
 *.jks
 expo-env.d.ts
+# Firebase config for push alerts: written by CI from a secret.
+google-services.json

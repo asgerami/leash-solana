@@ -15,6 +15,7 @@ import { Activity } from "../components/Activity";
 import { Approvals } from "../components/Approvals";
 import { Button, Card, NoticeBanner, StatusPill } from "../components/ui";
 import { DEMO } from "../lib/config";
+import { turnOnAlerts } from "../lib/alerts";
 import { AgentStep, askAgent } from "../lib/demoApi";
 import { colors } from "../lib/theme";
 import { useAction } from "../lib/useAction";
@@ -122,6 +123,26 @@ export function VaultScreen({
         busy={busy}
         run={run}
       />
+
+      {/* Push alerts: the phone buzzes when the agent asks for approval. */}
+      <Card
+        title="Approval alerts"
+        subtitle="Get a notification on this phone the moment your agent asks for approval."
+      >
+        <Button
+          label="Turn on alerts"
+          variant="secondary"
+          busy={busy === "Alerts"}
+          disabled={busy !== null}
+          onPress={() =>
+            run(
+              "Alerts",
+              () => turnOnAlerts(owner, leash.signMessage),
+              "Alerts on: this phone will tell you when your agent asks"
+            )
+          }
+        />
+      </Card>
 
       {/* Kill switch: pausing makes every agent payment fail on-chain */}
       <Card>
