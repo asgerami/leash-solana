@@ -35,4 +35,8 @@ pub enum LeashError {
     PendingVaultMismatch, // 6013
     #[msg("Arithmetic overflow")]
     MathOverflow, // 6014
+    #[msg("This payment waited too long for approval and has expired")]
+    PaymentExpired, // 6015
+    #[msg("This payment has not expired yet")]
+    PaymentNotExpired, // 6016
 }

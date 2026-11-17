@@ -17,3 +17,13 @@ pub const MAX_MEMO_LEN: usize = 64;
 
 /// Length of a "unix day". The daily cap resets when `unix_timestamp / SECONDS_PER_DAY` changes.
 pub const SECONDS_PER_DAY: i64 = 86_400;
+
+/// How long a `PendingPayment` can wait for the owner. After this it can no longer be
+/// approved, and anyone can close it with `expire_payment` (the rent goes back to the agent).
+#[cfg(not(feature = "short-ttl"))]
+pub const PENDING_TTL_SECONDS: i64 = SECONDS_PER_DAY;
+
+/// Test builds (`--features short-ttl`, used by scripts/test-local.sh) shorten it to 20 seconds,
+/// so the tests can watch a payment expire. Deploys always use the normal build above.
+#[cfg(feature = "short-ttl")]
+pub const PENDING_TTL_SECONDS: i64 = 20;

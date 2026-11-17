@@ -101,3 +101,12 @@ pub struct PaymentRejected {
     pub merchant: Pubkey,
     pub amount: u64,
 }
+
+/// A pending payment waited too long and was closed by `expire_payment`. Nothing was paid.
+#[event]
+pub struct PaymentExpired {
+    pub vault: Pubkey,
+    pub payment_id: u64,
+    pub merchant: Pubkey,
+    pub amount: u64,
+}

@@ -54,6 +54,12 @@ pub fn handler(ctx: Context<ApprovePayment>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let amount = ctx.accounts.pending_payment.amount;
 
+    // A request that waited longer than PENDING_TTL_SECONDS is stale: it can only be closed.
+    require!(
+        !ctx.accounts.pending_payment.is_expired(now),
+        LeashError::PaymentExpired
+    );
+
     // Tokens leave the vault now, so the daily cap is checked again for today.
     // (Pause and allowlist are not re-checked: approving is an explicit owner decision.)
     let vault = &mut ctx.accounts.vault;

@@ -7,7 +7,12 @@
 
 import * as anchor from "@anchor-lang/core";
 import { Program, BN, AnchorError } from "@anchor-lang/core";
-import { Keypair, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import {
+  Keypair,
+  LAMPORTS_PER_SOL,
+  PublicKey,
+  sendAndConfirmTransaction,
+} from "@solana/web3.js";
 import {
   TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotent,
@@ -460,6 +465,76 @@ describe("leash", () => {
           .signers([agent])
           .rpc(),
         "PendingAccountRequired"
+      );
+    });
+  });
+
+  // ---------- 3b. approvals expire ----------
+
+  // A pending payment the owner never decides on expires (a day on devnet). Test builds use
+  // a 20-second lifetime (scripts/test-local.sh sets LEASH_TEST_PENDING_TTL), so these tests
+  // can watch it happen; with a normal build the waiting test is skipped.
+  describe("expiring approvals", () => {
+    const ttl = Number(process.env.LEASH_TEST_PENDING_TTL ?? 0);
+    let pending: PublicKey;
+
+    // Anyone can call expire_payment: here the attacker pays the fee and signs.
+    const expireAsStranger = async () => {
+      const tx = await program.methods
+        .expirePayment()
+        .accountsPartial({
+          vault,
+          agent: agent.publicKey,
+          pendingPayment: pending,
+        })
+        .transaction();
+      tx.feePayer = attacker.publicKey;
+      return sendAndConfirmTransaction(connection, tx, [attacker], {
+        commitment: "confirmed",
+      });
+    };
+    const approve = () =>
+      program.methods
+        .approvePayment()
+        .accountsPartial({
+          owner: owner.publicKey,
+          vault,
+          agent: agent.publicKey,
+          pendingPayment: pending,
+          mint,
+          merchantTokenAccount,
+          tokenProgram: TOKEN_PROGRAM_ID,
+        })
+        .rpc();
+
+    it("cannot expire a payment that is still waiting for the owner", async () => {
+      const v = await program.account.vault.fetch(vault);
+      pending = pendingAddress(v.nextPaymentId);
+      await agentPay(usdc(6), { memo: "left-waiting" });
+      await expectError(expireAsStranger(), "PaymentNotExpired");
+    });
+
+    it("refuses to approve an expired payment, and lets anyone close it", async function () {
+      if (!ttl) this.skip(); // normal build: the lifetime is a day
+      this.timeout((ttl + 30) * 1000);
+      await new Promise((r) => setTimeout(r, (ttl + 2) * 1000));
+
+      await expectError(approve(), "PaymentExpired");
+
+      const merchantBefore = await balance(merchantTokenAccount);
+      const agentBefore = await connection.getBalance(agent.publicKey);
+      const sig = await expireAsStranger();
+
+      // Closed, nothing paid, and the rent went back to the agent who paid for it.
+      expect(await connection.getAccountInfo(pending)).to.be.null;
+      expect((await balance(merchantTokenAccount)).toString()).to.equal(
+        merchantBefore.toString()
+      );
+      expect(await connection.getBalance(agent.publicKey)).to.be.greaterThan(
+        agentBefore
+      );
+      expect((await eventsOf(sig)).map((e) => e.name)).to.include(
+        "paymentExpired"
       );
     });
   });

@@ -2,7 +2,8 @@
 //!
 //! - The owner creates a vault, deposits USDC, sets limits and allowlists merchants.
 //! - The agent can only call `agent_pay`, which enforces every rule (see SPEC.md).
-//! - Payments above the approval threshold wait as `PendingPayment`s for the owner.
+//! - Payments above the approval threshold wait as `PendingPayment`s for the owner, and
+//!   expire after a day if the owner doesn't decide.
 //! - The owner can pause the agent at any time and withdraw the funds.
 
 use anchor_lang::prelude::*;
@@ -70,6 +71,11 @@ pub mod leash {
     /// Owner rejects a pending payment.
     pub fn reject_payment(ctx: Context<RejectPayment>) -> Result<()> {
         reject_payment::handler(ctx)
+    }
+
+    /// Anyone closes a pending payment that waited too long for the owner. Nothing is paid.
+    pub fn expire_payment(ctx: Context<ExpirePayment>) -> Result<()> {
+        expire_payment::handler(ctx)
     }
 
     /// Owner takes tokens out of the vault. Works while paused.

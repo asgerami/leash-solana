@@ -481,6 +481,45 @@
       ]
     },
     {
+      "name": "expire_payment",
+      "docs": [
+        "Anyone closes a pending payment that waited too long for the owner. Nothing is paid."
+      ],
+      "discriminator": [
+        126,
+        8,
+        196,
+        237,
+        93,
+        5,
+        212,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "relations": [
+            "pending_payment"
+          ]
+        },
+        {
+          "name": "agent",
+          "docs": [
+            "the vault's agent."
+          ],
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "pending_payment",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "initialize_vault",
       "docs": [
         "Owner creates the vault, its token account, and the initial policy."
@@ -1108,6 +1147,19 @@
       ]
     },
     {
+      "name": "PaymentExpired",
+      "discriminator": [
+        9,
+        104,
+        68,
+        241,
+        143,
+        66,
+        57,
+        210
+      ]
+    },
+    {
       "name": "PaymentPending",
       "discriminator": [
         51,
@@ -1248,6 +1300,16 @@
       "code": 6014,
       "name": "MathOverflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6015,
+      "name": "PaymentExpired",
+      "msg": "This payment waited too long for approval and has expired"
+    },
+    {
+      "code": 6016,
+      "name": "PaymentNotExpired",
+      "msg": "This payment has not expired yet"
     }
   ],
   "types": [
@@ -1433,6 +1495,33 @@
             "docs": [
               "Total paid out today, including this payment."
             ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PaymentExpired",
+      "docs": [
+        "A pending payment waited too long and was closed by `expire_payment`. Nothing was paid."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "payment_id",
+            "type": "u64"
+          },
+          {
+            "name": "merchant",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
             "type": "u64"
           }
         ]

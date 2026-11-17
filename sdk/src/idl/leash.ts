@@ -487,6 +487,45 @@ export type Leash = {
       ]
     },
     {
+      "name": "expirePayment",
+      "docs": [
+        "Anyone closes a pending payment that waited too long for the owner. Nothing is paid."
+      ],
+      "discriminator": [
+        126,
+        8,
+        196,
+        237,
+        93,
+        5,
+        212,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "relations": [
+            "pendingPayment"
+          ]
+        },
+        {
+          "name": "agent",
+          "docs": [
+            "the vault's agent."
+          ],
+          "writable": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "pendingPayment",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "initializeVault",
       "docs": [
         "Owner creates the vault, its token account, and the initial policy."
@@ -1114,6 +1153,19 @@ export type Leash = {
       ]
     },
     {
+      "name": "paymentExpired",
+      "discriminator": [
+        9,
+        104,
+        68,
+        241,
+        143,
+        66,
+        57,
+        210
+      ]
+    },
+    {
       "name": "paymentPending",
       "discriminator": [
         51,
@@ -1254,6 +1306,16 @@ export type Leash = {
       "code": 6014,
       "name": "mathOverflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6015,
+      "name": "paymentExpired",
+      "msg": "This payment waited too long for approval and has expired"
+    },
+    {
+      "code": 6016,
+      "name": "paymentNotExpired",
+      "msg": "This payment has not expired yet"
     }
   ],
   "types": [
@@ -1439,6 +1501,33 @@ export type Leash = {
             "docs": [
               "Total paid out today, including this payment."
             ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "paymentExpired",
+      "docs": [
+        "A pending payment waited too long and was closed by `expire_payment`. Nothing was paid."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "paymentId",
+            "type": "u64"
+          },
+          {
+            "name": "merchant",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
             "type": "u64"
           }
         ]

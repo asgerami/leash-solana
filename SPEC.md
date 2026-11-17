@@ -78,7 +78,13 @@ Seeds: `["pending", vault, payment_id (u64, little-endian)]`, where `payment_id`
 | `bump` | `u8` | PDA bump. |
 
 The agent pays the rent when it creates a pending payment. The account is closed (rent goes
-back to the agent) when the owner approves or rejects it. History lives in events, not accounts.
+back to the agent) when the owner approves or rejects it, or when it expires. History lives in
+events, not accounts.
+
+**Expiry.** A pending payment can wait `PENDING_TTL_SECONDS` (86,400 seconds, one day) from
+`created_at`. After that it can no longer be approved (`PaymentExpired`), and anyone can close
+it with `expire_payment`. Expiry uses the existing `created_at` field, so the account layout is
+unchanged. (Test builds use the `short-ttl` feature: 20 seconds.)
 
 ## Instructions
 
@@ -92,6 +98,7 @@ back to the agent) when the owner approves or rejects it. History lives in event
 | `agent_pay(amount, memo)` | agent | Pays an allowlisted merchant, or creates a `PendingPayment` if the amount is above the approval threshold. |
 | `approve_payment()` | owner | Executes a `PendingPayment` and closes it. |
 | `reject_payment()` | owner | Closes a `PendingPayment` without paying. |
+| `expire_payment()` | anyone | Closes a `PendingPayment` older than `PENDING_TTL_SECONDS`, without paying (rent to the agent). |
 | `withdraw(amount)` | owner | Moves tokens from the vault to the owner's token account. Works while paused. |
 | `set_agent()` | owner | Replaces the agent key (`new_agent` account). The old key can no longer call `agent_pay`. Recovery from a leaked key: `pause`, then `set_agent`, then `unpause`. |
 | `pause()` / `unpause()` | owner | Flips the kill switch. |
@@ -145,8 +152,9 @@ Any failed check aborts the whole transaction: no tokens move and no state chang
 
 ### `approve_payment`
 
-Owner signs. The `PendingPayment` must belong to the vault (`PendingVaultMismatch`), and the
-merchant token account must be owned by `pending.merchant`. The daily cap is checked again
+Owner signs. The `PendingPayment` must belong to the vault (`PendingVaultMismatch`), must not
+have expired (`PaymentExpired`), and the merchant token account must be owned by
+`pending.merchant`. The daily cap is checked again
 (rolled to the day of approval) because tokens leave the vault now. The pause flag and the
 allowlist are **not** re-checked: approval is an explicit human decision. On success: transfer,
 add to `spent_today`, close the pending account (rent to the agent), emit `PaymentApproved`.
@@ -154,6 +162,13 @@ add to `spent_today`, close the pending account (rent to the agent), emit `Payme
 ### `reject_payment`
 
 Owner signs. Closes the `PendingPayment` (rent to the agent) and emits `PaymentRejected`.
+Works on an expired payment too.
+
+### `expire_payment`
+
+No particular signer: anyone can send it (they pay the fee). The `PendingPayment` must belong to
+the vault and be at least `PENDING_TTL_SECONDS` old, else `PaymentNotExpired`. Closes it (rent to
+the vault's current agent), pays nothing, emits `PaymentExpired`.
 
 ## Error codes
 
@@ -176,6 +191,8 @@ Anchor numbers custom errors from 6000.
 | 6012 | `UnexpectedPendingAccount` | `pending_payment` passed for a payment that does not need approval. |
 | 6013 | `PendingVaultMismatch` | `PendingPayment` belongs to another vault. |
 | 6014 | `MathOverflow` | Arithmetic overflow (should never happen with sane caps). |
+| 6015 | `PaymentExpired` | The pending payment waited too long and can no longer be approved. |
+| 6016 | `PaymentNotExpired` | `expire_payment` on a payment that is still within its lifetime. |
 
 ## Events
 
@@ -196,6 +213,7 @@ log from transaction logs alone.
 | `PaymentPending` | `agent_pay` (over threshold) | vault, payment_id, merchant, amount, memo |
 | `PaymentApproved` | `approve_payment` | vault, payment_id, merchant, amount, memo, spent_today |
 | `PaymentRejected` | `reject_payment` | vault, payment_id, merchant, amount |
+| `PaymentExpired` | `expire_payment` | vault, payment_id, merchant, amount |
 
 **Blocked payments.** A payment blocked by a rule is a *failed transaction*. Solana reverts
 events from failed transactions, but the transaction itself is still recorded on-chain with its
@@ -267,8 +285,9 @@ explicit migration (realloc) instruction first.
 
 - Multiple agents per owner (add an agent or id to the vault seeds).
 - Per-merchant caps and expiring allowlist entries.
-- Expiry for pending payments, and a cap on how many can be open at once (today a compromised
-  agent can flood the approval list; pausing stops it).
+- A cap on how many pending payments can be open at once (today a compromised agent can still
+  create many; each costs it rent, they expire after a day, and pausing stops it). Needs a new
+  `Vault` field, so a migration.
 - Optional: re-check the allowlist when approving, so removing a merchant also cancels its
   pending payments (today approval is treated as an explicit owner decision).
 - Full x402 support: the demo merchant uses an x402-style 402 invoice with the order id as memo;

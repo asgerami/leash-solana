@@ -3,7 +3,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{MAX_MEMO_LEN, SECONDS_PER_DAY};
+use crate::constants::{MAX_MEMO_LEN, PENDING_TTL_SECONDS, SECONDS_PER_DAY};
 use crate::errors::LeashError;
 
 /// The vault: who controls it, the spending rules, and today's spend counter.
@@ -107,6 +107,14 @@ pub struct PendingPayment {
     pub bump: u8,
 }
 
+impl PendingPayment {
+    /// True once the payment has waited `PENDING_TTL_SECONDS` or more: it can no longer be
+    /// approved, and anyone may close it.
+    pub fn is_expired(&self, unix_timestamp: i64) -> bool {
+        unix_timestamp >= self.created_at.saturating_add(PENDING_TTL_SECONDS)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,6 +188,22 @@ mod tests {
         assert_eq!(v.current_day, 20_001);
         assert_eq!(v.spent_today, 0);
         assert_eq!(v.check_daily_cap(10), Ok(10));
+    }
+
+    #[test]
+    fn pending_payment_expires_after_the_ttl() {
+        let pending = PendingPayment {
+            vault: Pubkey::new_unique(),
+            payment_id: 0,
+            merchant: Pubkey::new_unique(),
+            amount: 8,
+            memo: String::new(),
+            created_at: 1_000,
+            bump: 255,
+        };
+        assert!(!pending.is_expired(1_000));
+        assert!(!pending.is_expired(1_000 + PENDING_TTL_SECONDS - 1));
+        assert!(pending.is_expired(1_000 + PENDING_TTL_SECONDS));
     }
 
     #[test]

@@ -19,6 +19,8 @@ idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 anchor-debug = []
 custom-heap = []
 custom-panic = []
+# Tests only: pending payments expire after 20 seconds instead of a day (see constants.rs).
+short-ttl = []
 
 [dependencies]
 anchor-lang = { version = "1.2.1", features = ["init-if-needed"] }
