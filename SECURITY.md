@@ -55,6 +55,10 @@ Program: `programs/leash/src/`. Every check is described in [`SPEC.md`](SPEC.md)
   for the wallet that asks, and refuses unless it is the vault's owner. Even if it built a
   transaction for someone else, the program requires the owner's signature (attack 7). Anyone
   holding the link can see the payment's details, which are public on-chain anyway.
+- **Approval alerts.** Only the vault's owner can sign a device up: the server checks the
+  owner's signature of a message naming the vault and that device, so a signature can't be
+  reused for another device. The webhook only accepts calls carrying the shared secret. An
+  alert never moves funds: approving still takes the owner's own transaction.
 - **Hosted demo API** (`app/src/app/api/`). It holds two devnet keys: the shared demo agent and the
   faucet. If the server were compromised, the demo agent key is bound by each vault's rules like
   any agent (attacks 1 to 8), and owners can rotate away from it. The faucet only holds devnet

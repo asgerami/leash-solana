@@ -241,6 +241,11 @@ Skipping simulation never weakens the rules: the program checks everything eithe
   POST returns an unsigned `approve_payment` or `reject_payment` transaction for the wallet that
   asks, refused unless that wallet is the vault's owner. The server never signs; the program
   checks the owner's signature as usual. Share links open on dial.to with any wallet.
+- **Approval alerts** (`app/src/server/alerts`, `/api/alerts/subscribe`, `/api/webhooks/helius`):
+  a Helius webhook delivers Leash transactions; `PaymentPending` events trigger a push alert
+  (Firebase Cloud Messaging for the app, web push for browsers) to the devices the vault's
+  owner signed up. Signing up requires the owner's wallet signature of a message naming the
+  vault and the device. Alerts only inform; approving still needs the owner's transaction.
 - **Hosted demo API** (`app/src/app/api/`): a faucet (test SOL and mock USDC) and the shared
   demo agent, which calls `agent_pay` on a visitor's vault. It holds only the demo agent's and
   faucet's keys; the program still decides every payment.

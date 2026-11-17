@@ -114,6 +114,27 @@ Keep a little devnet SOL in the faucet wallet (each visitor gets 0.03 SOL).
 - **RPC**: the APK uses the public devnet RPC unless the repository secret `EXPO_PUBLIC_RPC_URL`
   is set (e.g. the same Helius devnet URL as the dashboard).
 
+## Approval alerts (push notifications)
+
+When the agent asks for approval, the owner's phone (Android app) and browsers (dashboard) get a
+notification. Everything is free, but each piece needs a one-time setup. Until a piece is set up,
+alerts for it are simply skipped; nothing else breaks.
+
+How it works: Helius calls `/api/webhooks/helius` for every Leash transaction; the server finds
+`PaymentPending` events and pushes an alert to the devices the vault's owner signed up (with a
+wallet signature) from the dashboard or the app. Sign-ups are kept in Upstash Redis.
+
+| Piece | Where | What to set |
+| --- | --- | --- |
+| Storage | Vercel, Storage tab: add **Upstash for Redis** (free) to the project | Adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_*`) automatically |
+| Browser alerts | Vercel env | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (generate with `npx web-push generate-vapid-keys`) |
+| Webhook secret | Vercel env | `HELIUS_WEBHOOK_SECRET`: any long random string |
+| Webhook | Helius dashboard, Webhooks, New: network **devnet**, type **raw**, account `9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`, URL `https://leash-solana.vercel.app/api/webhooks/helius`, auth header = the same secret | |
+| Android alerts | Firebase console (free): new project, add an Android app with package `com.leashsolana.app` | Download `google-services.json` and save its contents as the GitHub secret `GOOGLE_SERVICES_JSON` (CI builds it into the APK). Project settings, Service accounts, Generate new private key: save the JSON's contents as the Vercel env `FIREBASE_SERVICE_ACCOUNT` |
+
+Redeploy on Vercel after adding variables. Then, on the dashboard, "Get an alert on this device
+when your agent asks" under Approvals; in the app, "Turn on alerts".
+
 ## Local rehearsal (no faucet, no internet)
 
 ```bash
