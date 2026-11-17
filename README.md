@@ -18,6 +18,7 @@ compromised, buggy or prompt-injected agent cannot overspend.
 | Approval threshold | Bigger payments become a `PendingPayment` the owner approves or rejects. |
 | Kill switch | The owner pauses the vault and every agent payment fails. Withdraw still works. |
 | Key rotation | The owner replaces a leaked agent key; the old key is rejected on-chain. |
+| Expiring approvals | A payment the owner doesn't decide on within a day expires; anyone can close it. |
 
 The owner keeps full control (policy, allowlist, approvals, withdraw). The agent key can only
 call `agent_pay`, and cannot raise its own limits.
@@ -91,7 +92,7 @@ To run the agent demo, follow [`DEMO.md`](DEMO.md).
 
 ## Status
 
-- Program, SDK, dashboard and demo agent: done and tested (34 TypeScript tests, 4 Rust unit
+- Program, SDK, dashboard and demo agent: done and tested (36 TypeScript tests, 5 Rust unit
   tests, plus a browser run of the dashboard).
 - Deployed to devnet (program id above).
 - Android app: built and typechecked in CI on every push; APK attached to each run.

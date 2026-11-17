@@ -43,7 +43,7 @@ with the program's error code, so the owner sees exactly what the agent tried.
   kill switch from the phone, with Seed Vault on Seeker, Phantom or Solflare.
 - A demo agent (scripted or LLM-driven) and an HTTP 402 merchant that verifies payments on-chain
   before delivering.
-- 34 program and SDK tests plus Rust unit tests; every rule has a test for its rejection. CI runs
+- 36 program and SDK tests plus Rust unit tests; every rule has a test for its rejection. CI runs
   them on every push and builds the Android APK.
 
 **Why Solana.** Program-owned custody (PDAs) means nobody, including our server, can move funds

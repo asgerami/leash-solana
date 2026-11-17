@@ -42,8 +42,9 @@ Program: `programs/leash/src/`. Every check is described in [`SPEC.md`](SPEC.md)
 | 11 | Attacker creates the vault's token account first, to block vault creation | Nothing | `init_if_needed` on the vault's ATA (only the ATA program can create it, always with the vault as owner) | "still initializes if an attacker created the vault's token account first" |
 | 12 | Re-initialize someone's vault to take it over | Nothing | One vault per owner (`init` fails with "already in use") | "cannot be initialized a second time" |
 | 13 | Owner sets the agent to the owner's own key (limits would protect nothing) | Refused | `InvalidAgent` (6009), at creation and in `set_agent` | "rejects an agent that is the owner itself" |
-| 14 | Agent floods the owner with approval requests | Each request costs the agent rent; nothing is paid without the owner | Pause stops it; rejecting returns the rent | (see Known limitations) |
+| 14 | Agent floods the owner with approval requests | Each request costs the agent rent; nothing is paid without the owner | Requests expire after a day and anyone can close them (`expire_payment`); pause stops new ones | "cannot expire a payment that is still waiting", "refuses to approve an expired payment, and lets anyone close it" |
 | 15 | Malicious merchant | It only gets what the agent paid it, within the rules | The merchant cannot pull funds; the demo merchant also checks every payment on-chain before delivering | `agent/src/merchant.ts` |
+| 16 | Owner approves a stale request days later, after forgetting the context | Nothing is paid | Pending payments expire after a day (`PaymentExpired`, 6015) | "refuses to approve an expired payment" |
 
 ## Off-chain pieces
 
@@ -66,11 +67,11 @@ Program: `programs/leash/src/`. Every check is described in [`SPEC.md`](SPEC.md)
 
 - **Daily window.** The daily cap resets at 00:00 UTC (unix day), not on a rolling 24 hours. An
   agent can spend up to `daily_cap` just before midnight and again just after.
-- **Approval is an explicit owner decision.** `approve_payment` re-checks the daily cap but not
-  the pause flag or the allowlist: approving while paused, or after removing that merchant, still
-  pays. Reject instead if you changed your mind.
-- **Pending payments do not expire yet**, and their number is not capped (attack 14). Planned:
-  pending payments expire after a fixed time and anyone can clean them up.
+- **Approval is an explicit owner decision.** `approve_payment` re-checks the daily cap and the
+  payment's age, but not the pause flag or the allowlist: approving while paused, or after
+  removing that merchant, still pays. Reject instead if you changed your mind.
+- **The number of open pending payments is not capped** (attack 14). They expire after a day and
+  each costs the agent rent; a hard cap needs a new vault field, so a migration.
 - **Token-2022 extensions.** Mints with transfer hooks are not supported (the transfer would fail);
   with a transfer fee, the merchant receives the amount minus the fee.
 - **Upgrade authority.** On devnet the team holds the program's upgrade authority, so the team
