@@ -20,3 +20,10 @@ export const PENDING_SEED = Buffer.from("pending");
 
 /** Longest memo the program accepts, in bytes. */
 export const MAX_MEMO_LEN = 64;
+
+/**
+ * How long a payment can wait for the owner's approval, in seconds (a day). After that it
+ * can't be approved and anyone may close it. Must match PENDING_TTL_SECONDS in
+ * programs/leash/src/constants.rs (normal build).
+ */
+export const PENDING_TTL_SECONDS = 86_400;

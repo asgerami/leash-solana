@@ -26,6 +26,7 @@ import idl from "./idl/leash.json";
 import type { Leash } from "./idl/leash";
 import { merchantEntryPda, pendingPaymentPda, vaultPda } from "./pda";
 import { LeashTransactionError } from "./errors";
+import { PENDING_TTL_SECONDS } from "./constants";
 
 export type VaultAccount = IdlAccounts<Leash>["vault"];
 export type MerchantEntryAccount = IdlAccounts<Leash>["merchantEntry"];
@@ -264,6 +265,21 @@ export class LeashClient {
   }
 
   /**
+   * Closes a pending payment that waited longer than PENDING_TTL_SECONDS. Anyone can send
+   * it (this client's wallet pays the fee); nothing is paid and the rent goes to the agent.
+   */
+  async expirePayment(
+    vault: PublicKey,
+    pendingPayment: PublicKey
+  ): Promise<string> {
+    const v = await this.mustFetchVault(vault);
+    return this.program.methods
+      .expirePayment()
+      .accountsPartial({ vault, agent: v.agent, pendingPayment })
+      .rpc();
+  }
+
+  /**
    * The same approval as an unsigned transaction, for the owner's wallet to sign somewhere
    * else (a Blink: the hosted server builds it, the owner signs it in their wallet).
    */
@@ -446,4 +462,31 @@ export class LeashClient {
 export function spentToday(vault: VaultAccount, now = Date.now()): BN {
   const today = Math.floor(now / 1000 / 86_400);
   return vault.currentDay.toNumber() === today ? vault.spentToday : new BN(0);
+}
+
+/** When a pending payment expires, in unix seconds (see PENDING_TTL_SECONDS). */
+export function pendingExpiresAt(pending: PendingPaymentAccount): number {
+  return pending.createdAt.toNumber() + PENDING_TTL_SECONDS;
+}
+
+/** Seconds until a pending payment expires (0 or less once it has expired). */
+export function secondsUntilExpiry(
+  pending: PendingPaymentAccount,
+  now = Date.now()
+): number {
+  return pendingExpiresAt(pending) - Math.floor(now / 1000);
+}
+
+/** True once a pending payment can no longer be approved (the program's own rule). */
+export function isPendingExpired(
+  pending: PendingPaymentAccount,
+  now = Date.now()
+): boolean {
+  return secondsUntilExpiry(pending, now) <= 0;
+}
+
+/** "23 h", "45 min": how long a pending payment has left, for display. */
+export function describeTimeLeft(seconds: number): string {
+  if (seconds >= 3600) return `${Math.floor(seconds / 3600)} h`;
+  return `${Math.max(1, Math.ceil(seconds / 60))} min`;
 }

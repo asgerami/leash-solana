@@ -25,7 +25,8 @@ export type FeedIcon =
   | "key"
   | "pause"
   | "resume"
-  | "reject";
+  | "reject"
+  | "expire";
 
 export interface FeedRow {
   icon?: FeedIcon;
@@ -112,6 +113,17 @@ export function describeActivity(item: ActivityItem): FeedRow[] {
           tone: "info" as const,
           title: `You rejected ${usdc(d.amount)} to ${who(d.merchant)}`,
           detail: `Payment #${String(d.paymentId)}`,
+        };
+      case "paymentExpired":
+        return {
+          ...base,
+          key,
+          icon: "expire" as const,
+          tone: "info" as const,
+          title: `Expired: ${usdc(d.amount)} to ${who(
+            d.merchant
+          )} was never approved`,
+          detail: `Payment #${String(d.paymentId)}, nothing was paid`,
         };
       case "deposited":
         return {
