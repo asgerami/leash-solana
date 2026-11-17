@@ -128,6 +128,16 @@ jobs:
       - name: Typecheck (the app and the SDK it bundles)
         run: npx tsc --noEmit
 
+      # Firebase config for push alerts (not secret, but kept out of the repo). Without the
+      # GOOGLE_SERVICES_JSON secret the APK still builds; it just can't receive alerts.
+      - name: Add the Firebase config, if set
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          fi
+
       # Generates the native Android project from app.json (it is not committed).
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
