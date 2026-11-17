@@ -8,5 +8,6 @@ export * from "./client";
 export * from "./activity";
 export * from "./describe";
 export * from "./blink";
+export * from "./notifications";
 export type { Leash } from "./idl/leash";
 export { default as LEASH_IDL } from "./idl/leash.json";
