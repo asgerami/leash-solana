@@ -12,16 +12,12 @@ import {
   Power,
   SlidersHorizontal,
   Store,
+  TimerOff,
   Undo2,
   LockKeyhole,
   X,
 } from "lucide-react";
-import {
-  ActivityItem,
-  describeActivity,
-  FeedIcon,
-  RowTone,
-} from "@leash/sdk";
+import { ActivityItem, describeActivity, FeedIcon, RowTone } from "@leash/sdk";
 import { explorerUrl } from "@/lib/config";
 import { Card, cx } from "./ui";
 
@@ -43,6 +39,7 @@ const INFO_ICON: Record<FeedIcon, React.ReactNode> = {
   pause: <Power className="h-3.5 w-3.5 text-bad" />,
   resume: <Play className="h-3.5 w-3.5 text-ink-2" />,
   reject: <Undo2 className="h-3.5 w-3.5 text-ink-2" />,
+  expire: <TimerOff className="h-3.5 w-3.5 text-ink-2" />,
 };
 
 const RING: Record<RowTone, string> = {

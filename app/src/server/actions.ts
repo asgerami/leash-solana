@@ -11,6 +11,7 @@ import { AnchorProvider, ProgramAccount } from "@anchor-lang/core";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import {
   formatUsdc,
+  isPendingExpired,
   LeashClient,
   PendingPaymentAccount,
   shortKey,
@@ -91,6 +92,17 @@ export async function describeApproval(origin: string, payment: PublicKey) {
       disabled: true,
     };
   }
+  if (isPendingExpired(pending.account)) {
+    return {
+      type: "action",
+      icon,
+      title: "This payment expired",
+      description:
+        "It waited more than a day for the owner's approval, so it can no longer be approved. Nothing was paid.",
+      label: "Expired",
+      disabled: true,
+    };
+  }
   const { amount, merchant, memo, paymentId } = pending.account;
   const href = (decision: string) =>
     `${origin}/api/actions/approval?payment=${payment.toBase58()}&decision=${decision}`;
@@ -122,6 +134,8 @@ export async function buildDecision(
   const pending = await fetchPending(payment);
   if (!pending)
     return { error: "This payment was already approved or rejected." };
+  if (decision === "approve" && isPendingExpired(pending.account))
+    return { error: "This payment expired and can no longer be approved." };
 
   const client = readOnlyClient(account);
   const vault = pending.account.vault;

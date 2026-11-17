@@ -180,20 +180,28 @@ export async function checkOrder(
     return { status: "pending", message: "Still waiting for your approval" };
 
   const activity = await fetchActivity(leash.connection, vault, 15);
-  const paid = activity.some((tx) =>
-    tx.events.some((e) => {
-      if (e.name !== "paymentApproved") return false;
-      const d = e.data as { memo: string; merchant: PublicKey };
-      return d.memo === orderId && d.merchant.equals(DEMO.merchant);
-    })
+  const events = activity.flatMap((tx) => tx.events);
+  const paid = events.some((e) => {
+    if (e.name !== "paymentApproved") return false;
+    const d = e.data as { memo: string; merchant: PublicKey };
+    return d.memo === orderId && d.merchant.equals(DEMO.merchant);
+  });
+  const expired = events.some(
+    (e) =>
+      e.name === "paymentExpired" &&
+      Number((e.data as { paymentId: BN }).paymentId) === paymentId
   );
-  return paid
-    ? {
-        status: "delivered",
-        message:
-          "You approved it: paid, and the merchant delivered the dataset",
-      }
-    : { status: "rejected", message: "You rejected it: nothing was paid" };
+  if (paid)
+    return {
+      status: "delivered",
+      message: "You approved it: paid, and the merchant delivered the dataset",
+    };
+  return {
+    status: "rejected",
+    message: expired
+      ? "It expired before you decided: nothing was paid"
+      : "You rejected it: nothing was paid",
+  };
 }
 
 /**

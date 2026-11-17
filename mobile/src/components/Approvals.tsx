@@ -6,9 +6,11 @@ import { PublicKey } from "@solana/web3.js";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import {
   approvalBlink,
+  describeTimeLeft,
   formatUsdc,
   LeashClient,
   PendingPaymentAccount,
+  secondsUntilExpiry,
   shortKey,
 } from "@leash/sdk";
 import { DEMO, WEB_URL } from "../lib/config";
@@ -52,6 +54,35 @@ export function Approvals({
             const to = account.merchant.equals(DEMO.merchant)
               ? "Compute Market (demo)"
               : shortKey(account.merchant);
+            // Payments the owner doesn't decide on within a day expire (on-chain rule).
+            const left = secondsUntilExpiry(account);
+            if (left <= 0) {
+              return (
+                <View key={publicKey.toBase58()} style={styles.item}>
+                  <View style={styles.row}>
+                    <Text style={styles.amount}>{amount} USDC</Text>
+                    <Text style={styles.id}>#{id}</Text>
+                  </View>
+                  <Text style={styles.meta}>
+                    Expired: it waited more than a day, so it can no longer be
+                    approved. Closing it pays nothing.
+                  </Text>
+                  <Button
+                    label="Close expired payment"
+                    variant="secondary"
+                    busy={busy === `Close #${id}`}
+                    disabled={busy !== null}
+                    onPress={() =>
+                      run(
+                        `Close #${id}`,
+                        () => client.expirePayment(vaultAddress, publicKey),
+                        "Closed: nothing was paid"
+                      )
+                    }
+                  />
+                </View>
+              );
+            }
             return (
               <View key={publicKey.toBase58()} style={styles.item}>
                 <View style={styles.row}>
@@ -60,7 +91,8 @@ export function Approvals({
                 </View>
                 <Text style={styles.meta}>
                   To {to}
-                  {account.memo ? ` for “${account.memo}”` : ""}
+                  {account.memo ? ` for “${account.memo}”` : ""}. Expires in{" "}
+                  {describeTimeLeft(left)}.
                 </Text>
                 <View style={styles.actions}>
                   <Button
