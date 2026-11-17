@@ -11,6 +11,7 @@ import {
   secondsUntilExpiry,
 } from "@leash/sdk";
 import { Share2 } from "lucide-react";
+import { AlertsButton } from "./alerts-button";
 import { Address, Card, Button, cx, StatusPill } from "./ui";
 import type { ActionProps } from "./types";
 
@@ -160,6 +161,7 @@ export function Pending({
           );
         })}
       </ul>
+      <AlertsButton notify={notify} fail={fail} />
     </Card>
   );
 }
