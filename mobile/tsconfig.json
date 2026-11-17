@@ -5,13 +5,32 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "@leash/sdk": ["../sdk/src"],
-      "@anchor-lang/core": ["./node_modules/@anchor-lang/core"],
-      "@solana/spl-token": ["./node_modules/@solana/spl-token"],
-      "@solana/web3.js": ["./node_modules/@solana/web3.js"],
-      "bn.js": ["./node_modules/@types/bn.js"],
-      "buffer": ["./node_modules/buffer"]
+      "@leash/sdk": [
+        "../sdk/src"
+      ],
+      "@anchor-lang/core": [
+        "./node_modules/@anchor-lang/core"
+      ],
+      "@solana/spl-token": [
+        "./node_modules/@solana/spl-token"
+      ],
+      "@solana/web3.js": [
+        "./node_modules/@solana/web3.js"
+      ],
+      "bn.js": [
+        "./node_modules/@types/bn.js"
+      ],
+      "buffer": [
+        "./node_modules/buffer"
+      ],
+      "@noble/hashes/*": [
+        "./node_modules/@noble/hashes/*"
+      ]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "expo-env.d.ts"
+  ]
 }
