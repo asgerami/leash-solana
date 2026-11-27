@@ -58,10 +58,12 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
   the "AUTHORIZE DAPP" heading instead of the button (touch log: x=107, y=104). Cause: a Python
   bug in its text matcher (an XML element without children counts as false). Fixed; the script
   now also prefers tappable elements and retries until the wallet screen closes.
-- Run **46068529990** (with that fix) was still running at handoff. Check it:
-  `gh run view 46068529990` or the Actions tab; download the artifact for screenshots. If
-  connecting or signing fails there, that is the top priority: judges reject apps whose wallet
-  flow fails.
+- Run 46068529990: **connecting the wallet works** (the Fake Wallet authorized Leash) and the
+  faucet works. Its "Create vault" tap missed because the green "sent" banner hid itself just
+  before the tap and the button moved up; the script now waits for it.
+- Run **46072569809** (with that fix) was still running at handoff. Check it: `gh run view 46072569809` or
+  the Actions tab; download the artifact for screenshots. If signing fails there, that is the
+  top priority: judges reject apps whose wallet flow fails.
 
 ## Left to do
 
