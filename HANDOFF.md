@@ -92,6 +92,8 @@ are configured, test them live end to end.
 
 - **Commits**: authored as Amir. **Never** add Co-Authored-By, "Generated with Claude" or any AI
   attribution to commits, PRs or files (also in `CLAUDE.md`). Small, logical commits; push to `main`.
+- Key notes (where every key and secret is; local only, not in git): `~/leash-keys/KEYS.md` on
+  Amir's laptop, next to the key files themselves.
 - Never commit keypairs or secrets. Amir has the deployer and program keypairs (sent as files)
   and the demo agent and faucet keys (in `vercel-demo.env` and Vercel). No deploy is planned.
 - Anchor: if the `anchor` command tries to install Solana 4.1.2 and fails, run
