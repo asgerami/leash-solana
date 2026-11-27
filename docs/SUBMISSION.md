@@ -38,7 +38,11 @@ with the program's error code, so the owner sees exactly what the agent tried.
 - A TypeScript SDK shared by every client, which also rebuilds a vault's history (including
   blocked attempts) from the chain alone, with no database.
 - A web dashboard with a one-minute demo: free test funds, a vault in one signature, and a hosted
-  agent that pays, asks for approval, and then tries to cheat three ways.
+  agent that pays, asks for approval, and then tries to cheat three ways. One of them is real:
+  the agent reads the shop's web page through Firecrawl and falls for a prompt injection hidden
+  in it; the program blocks the payment.
+- Approval links (Solana Actions / Blinks) to approve or reject from any wallet, approvals that
+  expire after a day, and push alerts to the owner's phone and browser when the agent asks.
 - An Android app for owners (React Native, Mobile Wallet Adapter) to approve payments and flip the
   kill switch from the phone, with Seed Vault on Seeker, Phantom or Solflare.
 - A demo agent (scripted or LLM-driven) and an HTTP 402 merchant that verifies payments on-chain
@@ -52,15 +56,23 @@ transactions give a free audit trail. Seeker and Mobile Wallet Adapter put appro
 owner's pocket.
 
 **What's next.** Speaking x402 directly so any x402 merchant can be paid through a vault,
-per-merchant limits and expiring allowlist entries, pending payments that expire, push
-notifications for approvals, a Solana dApp Store release, and several agents per owner.
+per-merchant limits and expiring allowlist entries, a cap on waiting approvals, a Solana dApp
+Store release, and several agents per owner.
 
 ## Tracks
 
-- Best App Overall on Solana
-- Best Mobile App on Solana Mobile: the Android app (`mobile/`) uses Mobile Wallet Adapter so the
-  owner signs approvals with the phone's wallet (Seed Vault on Seeker).
-- Local track: Ethiopia, Addis Ababa Build Station
+- **Best App Overall on Solana:** a Rust (Anchor) program on devnet, address in the README;
+  public repo with setup instructions; live demo; video under 3 minutes.
+- **Best Agentic App on Solana:** an autonomous agent that holds a wallet and pays for APIs, with
+  spending limits enforced on-chain.
+- **Solana Mobile, Best Seeker Mobile App:** native Android app (Expo) built on the official
+  Solana Mobile Expo template; connect and sign through Mobile Wallet Adapter; push alerts for
+  approvals; installable APK on the GitHub release; works against devnet.
+- **Firecrawl:** the demo agent reads the shop's live page through Firecrawl
+  (`app/src/server/web-reader.ts`) before buying; a prompt injection in that page is what Leash
+  then blocks.
+- **Supabase:** approval-alert sign-ups are stored in Supabase (`supabase/alerts.sql`).
+- **Local track: Ethiopia**, Addis Ababa Build Station.
 
 ## Links
 

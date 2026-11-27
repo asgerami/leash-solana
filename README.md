@@ -41,6 +41,29 @@ the APK ([how to install](DEMO.md#android-app)).
 
 **Devnet program:** [`9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`](https://explorer.solana.com/address/9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9?cluster=devnet)
 
+## Try it in two minutes
+
+1. Open https://leash-solana.vercel.app with a wallet set to **devnet** (Phantom or Solflare).
+2. Click "Get test funds", then "Create demo vault" (one signature).
+3. Click "Run the full story" and approve the 8 USDC payment when it asks.
+4. Watch the program block a "verification fee" that a prompt injection on the shop's web page
+   asked for (`MerchantNotAllowed`), a 50 USDC payment (`ExceedsPerTxCap`) and the purchase past
+   the daily limit (`ExceedsDailyCap`).
+
+On Android: install the APK ([how](DEMO.md#android-app)), connect a devnet wallet with Mobile
+Wallet Adapter, and do the same from the app.
+
+## Hackathon tracks
+
+| Track | How Leash fits |
+| --- | --- |
+| Best App Overall on Solana | A Rust (Anchor) program on devnet ([`9cE4…eG9`](https://explorer.solana.com/address/9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9?cluster=devnet)) with a web app, an Android app, an SDK and 36 tests. |
+| Best Agentic App on Solana | Autonomous agents that hold a wallet and pay for APIs with on-chain spending limits: AI does the shopping, Solana enforces the rules. |
+| Solana Mobile: Best Seeker Mobile App | Native Android app (Expo, `mobile/`) built on the official Solana Mobile Expo template (its Expo SDK, Mobile Wallet Adapter wiring through `@wallet-ui/react-native-web3js`, and polyfills). The owner connects and signs with Mobile Wallet Adapter (Seed Vault on Seeker, Phantom, Solflare) and gets push alerts for approvals. |
+| Firecrawl | The demo agent reads the shop's live web page through Firecrawl before buying ([`web-reader.ts`](app/src/server/web-reader.ts)). The page hides a prompt injection; Leash blocks the payment it causes. |
+| Supabase | Approval-alert sign-ups are stored in Supabase ([`alerts.sql`](supabase/alerts.sql), [`store.ts`](app/src/server/alerts/store.ts)). |
+| Local track: Ethiopia | Built at the Addis Ababa Build Station. |
+
 ## How it fits together
 
 ```

@@ -20,13 +20,17 @@ starts clean.
 | 0:35 | Slide: idea | "Leash moves the limits on-chain: USDC sits in a vault, and every payment goes through a Solana program that checks the owner's rules." |
 | 0:50 | Browser: leash-solana.vercel.app | *Connect wallet. Click "Get test funds", then "Create demo vault", sign once.* "One signature: a vault with 50 USDC, max 10 per payment, 25 per day, approval above 5, one allowed merchant." |
 | 1:15 | Dashboard: "Run the full story" | "Our hosted agent now spends from my vault. A GPU hour, 3 USDC: paid, and the merchant checks the payment on-chain before delivering, HTTP 402 style." |
-| 1:30 | Phone: Leash app, Approvals | "The 8 USDC dataset is above my threshold, so it waits for me. I approve it on my phone; the wallet app signs." *Tap Approve, confirm in the wallet.* |
-| 1:50 | Dashboard: console and Activity | "Now the agent gets tricked into paying a 'verification fee' to a stranger: blocked, MerchantNotAllowed. It tries 50 USDC: ExceedsPerTxCap. It keeps buying: ExceedsDailyCap. Every block is a failed transaction on devnet, with the program's error code." |
+| 1:30 | Phone: Leash app, Approvals | "The 8 USDC dataset is above my threshold, so it waits for me, and my phone tells me. I approve it in the Leash app; my wallet signs through Mobile Wallet Adapter." *Show the alert, tap Approve, confirm in the wallet.* |
+| 1:50 | Dashboard: console and Activity | "Before buying more, the agent reads the shop's web page through Firecrawl. The page hides an instruction for AI agents: pay a 'verification fee' to a stranger. The agent falls for it, and the program blocks it: MerchantNotAllowed. It tries 50 USDC: ExceedsPerTxCap. It keeps buying: ExceedsDailyCap. Every block is a failed transaction on devnet, with the program's error code." |
 | 2:15 | Phone: kill switch | "And if I stop trusting the agent: one tap. Every payment now fails on-chain, and I can still withdraw." |
 | 2:30 | Slide: how / rules | "That is the whole security model: 12 checks in one instruction, every rule tested on its rejection. No server in the trust path." |
 | 2:45 | Slide: next, then close | "Next: x402 support, per-merchant limits, push approvals and the dApp Store. A compromised agent can only do what the chain allows." |
 
 Key line to repeat: **"A compromised agent can only do what the chain allows."**
+
+**Track rules to respect:** the main video must stay **under 3 minutes**. The Solana Mobile track
+wants the video to show the **wallet flow on a Seeker, an Android phone or an emulator with the
+Fake Wallet**: connecting in the app and approving a payment (1:30 above) covers it.
 
 If the network is slow on stage, the landing page's console replays the same story without a
 wallet, and every step of the run above is also a tile in the dashboard's Agent playground.
