@@ -1,0 +1,66 @@
+# Runs the Android app on an emulator the way a judge would: connect Solana Mobile's Fake
+# Wallet through Mobile Wallet Adapter, get test funds, create a vault. Screenshots and the
+# device log are attached to the run as "android-smoke". Started by hand (Actions tab, Run).
+
+name: Android smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The Leash APK, built for the emulator's x86_64 processor this time.
+      - name: Build Leash for the emulator
+        working-directory: mobile
+        env:
+          CI: 1
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          EXPO_PUBLIC_RPC_URL: ${{ secrets.EXPO_PUBLIC_RPC_URL }}
+        run: |
+          npm ci
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json; fi
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+
+      # Solana Mobile's test wallet, built from their repository.
+      - name: Build the Fake Wallet
+        run: |
+          git clone --depth 1 https://github.com/solana-mobile/mobile-wallet-adapter.git mwa
+          cd mwa/android && ./gradlew :fakewallet:assembleDebug --no-daemon
+
+      - name: Enable hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the smoke test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash mobile/e2e/smoke.sh mobile/android/app/build/outputs/apk/release/app-release.apk mwa/android/fakewallet/build/outputs/apk/debug/fakewallet-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-smoke
+          path: e2e-out
