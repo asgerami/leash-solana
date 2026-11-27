@@ -25,12 +25,15 @@ tap_text() {
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
 want = sys.argv[2].lower()
-for node in root.iter("node"):
-    label = (node.get("text") or node.get("content-desc") or "").lower()
-    if label == want or label.startswith(want):
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-        print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
+nodes = list(root.iter("node"))
+label = lambda n: (n.get("text") or n.get("content-desc") or "").strip().lower()
+# An exact match first (the "AUTHORIZE" button, not the "AUTHORIZE DAPP" heading), else a prefix.
+match = next((n for n in nodes if label(n) == want), None) or next(
+    (n for n in nodes if label(n).startswith(want)), None
+)
+if match is not None:
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", match.get("bounds")))
+    print((x1 + x2) // 2, (y1 + y2) // 2)
 PY
 )
     if [ -n "$bounds" ]; then
