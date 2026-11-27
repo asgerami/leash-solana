@@ -68,8 +68,10 @@ export function useLeash() {
   const refresh = useCallback(async () => {
     if (!client || !vaultAddress) return;
     const key = vaultAddress.toBase58();
+    let step = "vault";
     try {
       const vault = await client.fetchVault(vaultAddress);
+      step = "balance, pending or activity";
       if (!vault) {
         setLoaded({ vault: key, state: null });
         return;
@@ -103,12 +105,17 @@ export function useLeash() {
           },
         };
       });
-      if (failed) throw failed.reason;
+      if (failed) {
+        step = ["balance", "pending", "activity"][
+          [balance, pending, activity].indexOf(failed)
+        ];
+        throw failed.reason;
+      }
       setError(null);
     } catch (e) {
       // Keep showing the last good data; the message also goes to the device log.
       const message = String((e as Error)?.message ?? e);
-      console.warn("Leash refresh failed:", message);
+      console.warn(`Leash refresh failed (${step}):`, message, (e as Error)?.stack);
       setError(message);
     }
   }, [client, connection, vaultAddress]);

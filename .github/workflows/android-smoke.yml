@@ -58,6 +58,9 @@ jobs:
           cp mobile/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apks/leash.apk"
           # The Fake Wallet's APK file name varies with its build setup: take the one it built.
           cp "$(find mwa/android/fakewallet/build/outputs/apk -name '*.apk' | head -1)" "$RUNNER_TEMP/apks/fakewallet.apk"
+          # The JavaScript source map, to read the app's stack traces.
+          mkdir -p e2e-out
+          find mobile/android/app/build -name 'index.android.bundle*.map' -exec cp {} e2e-out/ \; || true
           rm -rf mobile/android mobile/node_modules mwa ~/.gradle/caches
           df -h /
 
