@@ -60,6 +60,22 @@ wait_text() {
   return 1
 }
 
+# Taps button $1 in the Fake Wallet until its screen (heading $2) closes. The wallet adds its
+# "Status" and "Scope" lines a moment after opening, which moves the buttons down, so a tap
+# can land where a button used to be: wait for the screen to settle, then check and retry.
+wallet_approve() {
+  local button=$1 heading=$2
+  for _ in 1 2 3 4; do
+    tap_text "$button" 30 || return 1
+    sleep 4
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+    grep -qi "$heading" "$OUT/ui.xml" || return 0
+    echo "still on: $heading, tapping again"
+  done
+  return 1
+}
+
 failed=0
 adb logcat -c
 adb install -r "$WALLET_APK" && adb install -r "$LEASH_APK" || exit 1
@@ -78,7 +94,9 @@ shot 02-leash-connect
 
 # 3. Connect through Mobile Wallet Adapter: the Fake Wallet asks to authorize.
 tap_text "Connect wallet" 10 || failed=1
-tap_text "Authorize" 60 || failed=1
+wait_text "Verification" 60 || true   # the wallet has finished checking the app
+sleep 2
+wallet_approve "Authorize" "Authorize dapp" || failed=1
 wait_text "Set up your vault" 60 || failed=1
 shot 03-connected-setup
 
@@ -87,8 +105,13 @@ tap_text "Get test funds" 10 || failed=1
 wait_text "Test SOL and 100 test USDC sent" 90 || failed=1
 shot 04-funded
 tap_text "Create vault" 10 || failed=1
-# The wallet may show an authorize step and a send step; approve whatever it asks.
-for _ in 1 2 3; do tap_text "Authorize" 20 || tap_text "Send transaction to cluster" 5 || true; done
+# The wallet may ask to authorize again, then to sign, then to send; approve each step.
+for _ in 1 2 3 4; do
+  sleep 3
+  wallet_approve "Authorize" "Authorize dapp" ||
+    wallet_approve "Authorize" "Sign transaction" ||
+    wallet_approve "Send transaction to cluster" "Sending transaction" || true
+done
 wait_text "Vault balance" 120 || failed=1
 shot 05-vault
 
