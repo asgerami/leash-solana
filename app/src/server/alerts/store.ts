@@ -38,7 +38,11 @@ async function table(
     method,
     headers: {
       apikey: serviceKey!,
-      Authorization: `Bearer ${serviceKey}`,
+      // Legacy service_role keys are JWTs and also go in Authorization; the newer secret keys
+      // (sb_secret_...) only go in apikey.
+      ...(serviceKey!.startsWith("eyJ")
+        ? { Authorization: `Bearer ${serviceKey}` }
+        : {}),
       "content-type": "application/json",
       ...(prefer ? { Prefer: prefer } : {}),
     },
