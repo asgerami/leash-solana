@@ -122,11 +122,11 @@ alerts for it are simply skipped; nothing else breaks.
 
 How it works: Helius calls `/api/webhooks/helius` for every Leash transaction; the server finds
 `PaymentPending` events and pushes an alert to the devices the vault's owner signed up (with a
-wallet signature) from the dashboard or the app. Sign-ups are kept in Upstash Redis.
+wallet signature) from the dashboard or the app. Sign-ups are kept in Supabase.
 
 | Piece | Where | What to set |
 | --- | --- | --- |
-| Storage | Vercel, Storage tab: add **Upstash for Redis** (free) to the project | Adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_*`) automatically |
+| Storage | [Supabase](https://supabase.com) (free): new project, then run [`supabase/alerts.sql`](supabase/alerts.sql) in its SQL editor | Vercel env `SUPABASE_URL` (Project settings, API: Project URL) and `SUPABASE_SERVICE_ROLE_KEY` (the `service_role` key: secret, never `NEXT_PUBLIC_`) |
 | Browser alerts | Vercel env | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (generate with `npx web-push generate-vapid-keys`) |
 | Webhook secret | Vercel env | `HELIUS_WEBHOOK_SECRET`: any long random string |
 | Webhook | Helius dashboard, Webhooks, New: network **devnet**, type **raw**, account `9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9`, URL `https://leash-solana.vercel.app/api/webhooks/helius`, auth header = the same secret | |
