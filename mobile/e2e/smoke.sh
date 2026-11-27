@@ -27,16 +27,25 @@ root = ET.parse(sys.argv[1]).getroot()
 want = sys.argv[2].lower()
 nodes = list(root.iter("node"))
 label = lambda n: (n.get("text") or n.get("content-desc") or "").strip().lower()
-# An exact match first (the "AUTHORIZE" button, not the "AUTHORIZE DAPP" heading), else a prefix.
-match = next((n for n in nodes if label(n) == want), None) or next(
-    (n for n in nodes if label(n).startswith(want)), None
-)
+tappable = [n for n in nodes if n.get("clickable") == "true"]
+# Buttons first (the wallet's "AUTHORIZE" button, not its "AUTHORIZE DAPP" heading): an exact
+# match, then a prefix; only then any text on screen.
+# (Compare with "is None": an XML element without children counts as false in Python.)
+match = None
+for group in (tappable, nodes):
+    match = next((n for n in group if label(n) == want), None)
+    if match is None:
+        match = next((n for n in group if label(n).startswith(want)), None)
+    if match is not None:
+        break
 if match is not None:
+    print("matched:", match.get("class"), repr(match.get("text")), match.get("bounds"), file=sys.stderr)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", match.get("bounds")))
     print((x1 + x2) // 2, (y1 + y2) // 2)
 PY
 )
     if [ -n "$bounds" ]; then
+      cp "$OUT/ui.xml" "$OUT/tap-$(echo "$text" | tr ' ' '-').xml"
       adb shell input tap $bounds
       echo "tapped: $text"
       return 0
