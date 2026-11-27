@@ -56,7 +56,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/apks"
           cp mobile/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apks/leash.apk"
-          cp mwa/android/fakewallet/build/outputs/apk/debug/fakewallet-debug.apk "$RUNNER_TEMP/apks/fakewallet.apk"
+          # The Fake Wallet's APK file name varies with its build setup: take the one it built.
+          cp "$(find mwa/android/fakewallet/build/outputs/apk -name '*.apk' | head -1)" "$RUNNER_TEMP/apks/fakewallet.apk"
           rm -rf mobile/android mobile/node_modules mwa ~/.gradle/caches
           df -h /
 
