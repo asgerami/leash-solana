@@ -69,9 +69,15 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
   vault" was authorized, signed and sent by the Fake Wallet, and devnet ran InitializeVault +
   Deposit + AddMerchant successfully (22:47:53 UTC, signer FS9K9b...CxjRh). The app still did not
   show the vault screen within 2 minutes; that run saved no screenshots (a "|" in a file name).
-- Run **46079123586** (prints what the app shows instead) was still running at handoff. Check
-  it: `gh run view 46079123586`, download the `android-smoke` artifact, look at
-  `04b-after-wallet.png` and the "on screen:" line in the log.
+- Run 46079123586: the app showed "Vault created" but stayed on the setup screen. Its reload
+  needed the vault, balance, pending list and activity to all load; one of them kept failing
+  on the phone (the same reads work from Node), so the error was swallowed. Fixed in
+  `mobile/src/lib/useLeash.ts`: the vault shows as soon as it loads, a failing part keeps its
+  last value, and the error is shown and logged ("Leash refresh failed:" in logcat). Its
+  "Leash crashed" was Gmail crashing in the emulator; the check now only counts Leash.
+- Run **46082368567** (with that fix) was still running at handoff. Check it:
+  `gh run view 46082368567`; its log prints the app's ReactNativeJS lines, which name the
+  failing read if any.
 
 ## Left to do
 
