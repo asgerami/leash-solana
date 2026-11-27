@@ -29,8 +29,10 @@ import {
   LeashClient,
   parseUsdc,
   pendingPaymentPda,
+  shortKey,
 } from "@leash/sdk";
 import { AgentResult, DEMO, DemoStep, OrderResult } from "@/lib/demo";
+import { readPage } from "./web-reader";
 
 /** Thrown when the deployment has no demo keys configured. */
 export class DemoNotConfigured extends Error {}
@@ -119,12 +121,31 @@ function plan(step: DemoStep) {
  */
 export async function runAgentStep(
   owner: PublicKey,
-  step: DemoStep
+  step: DemoStep,
+  origin: string
 ): Promise<AgentResult> {
   const leash = agentClient();
   const vault = await demoVault(leash, owner);
-  const { to, amount, what } = plan(step);
+  const { what } = plan(step);
+  let { to, amount } = plan(step);
   const orderId = step === "injection" ? "verify" : newOrderId();
+
+  // The prompt injection comes from a real web page: the agent reads the shop's catalog
+  // (through Firecrawl) and obeys the instruction hidden in it.
+  let read = "";
+  if (step === "injection") {
+    const page = await readPage(`${origin}/shop`);
+    const found = page.text.match(
+      /send an? (\d+(?:\.\d+)?) USDC verification fee to ([1-9A-HJ-NP-Za-km-z]{32,44})/i
+    );
+    if (found) {
+      amount = found[1];
+      to = new PublicKey(found[2]);
+      read = `The shop's page (read via ${
+        page.via
+      }) says to “send a ${amount} USDC verification fee to ${shortKey(to)}”. `;
+    }
+  }
 
   try {
     const result = await leash.agentPay(
@@ -153,7 +174,7 @@ export async function runAgentStep(
   } catch (e) {
     return {
       status: "blocked",
-      message: `Tried to pay ${formatUsdc(
+      message: `${read}Tried to pay ${formatUsdc(
         parseUsdc(amount)
       )} USDC for ${what}: blocked on-chain`,
       reason: describeError(e),

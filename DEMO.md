@@ -92,6 +92,7 @@ Vercel's free tier: import the repo and set **Root Directory** to `app`. Environ
 | `NEXT_PUBLIC_USDC_MINT` | the mock USDC mint the faucet hands out | yes |
 | `DEMO_AGENT_SECRET_KEY` | the demo agent's keypair, as a JSON array (`agent/.keys/agent.json`) | **no** |
 | `DEMO_FAUCET_SECRET_KEY` | the faucet's keypair, as a JSON array (mint authority of the mock USDC) | **no** |
+| `FIRECRAWL_API_KEY` | optional: your Firecrawl key, for higher limits when the agent reads `/shop` | **no** |
 
 The two secret keys must never get a `NEXT_PUBLIC_` prefix. Redeploy after changing variables.
 Keep a little devnet SOL in the faucet wallet (each visitor gets 0.03 SOL).

@@ -24,7 +24,9 @@ export async function POST(request: Request) {
     );
   }
   try {
-    return Response.json(await runAgentStep(key, step as DemoStep));
+    return Response.json(
+      await runAgentStep(key, step as DemoStep, new URL(request.url).origin)
+    );
   } catch (e) {
     return errorResponse(e);
   }

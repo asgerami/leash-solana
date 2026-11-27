@@ -246,6 +246,10 @@ Skipping simulation never weakens the rules: the program checks everything eithe
   (Firebase Cloud Messaging for the app, web push for browsers) to the devices the vault's
   owner signed up. Signing up requires the owner's wallet signature of a message naming the
   vault and the device. Alerts only inform; approving still needs the owner's transaction.
+- **Demo shop page** (`/shop`): the demo merchant's public catalog, with a prompt injection in it
+  (a "verification fee" to an unknown wallet). The hosted agent reads it through Firecrawl
+  (`app/src/server/web-reader.ts`, plain fetch as a fallback) and obeys; the program blocks the
+  payment (`MerchantNotAllowed`).
 - **Hosted demo API** (`app/src/app/api/`): a faucet (test SOL and mock USDC) and the shared
   demo agent, which calls `agent_pay` on a visitor's vault. It holds only the demo agent's and
   faucet's keys; the program still decides every payment.
