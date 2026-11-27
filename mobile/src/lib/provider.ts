@@ -47,8 +47,11 @@ export class MobileWalletAnchorProvider extends AnchorProvider {
     if (tx instanceof VersionedTransaction) {
       throw new Error("Leash only builds legacy transactions");
     }
+    // A "finalized" blockhash: the wallet sends through its own RPC node and may check the
+    // transaction against finalized state (the Fake Wallet does), where a newer "confirmed"
+    // blockhash is still unknown ("Blockhash not found"). It stays valid for about a minute.
     const { context, value: blockhash } =
-      await this.connection.getLatestBlockhashAndContext("confirmed");
+      await this.connection.getLatestBlockhashAndContext("finalized");
     tx.feePayer = this.wallet.publicKey;
     tx.recentBlockhash = blockhash.blockhash;
     for (const signer of signers) tx.partialSign(signer);

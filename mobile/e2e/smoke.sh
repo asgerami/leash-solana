@@ -24,7 +24,7 @@ tap_text() {
     bounds=$(python3 - "$OUT/ui.xml" "$text" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
-want = sys.argv[2].lower()
+wants = sys.argv[2].lower().split("|")  # "A|B": whichever is on screen, A first
 nodes = list(root.iter("node"))
 label = lambda n: (n.get("text") or n.get("content-desc") or "").strip().lower()
 tappable = [n for n in nodes if n.get("clickable") == "true"]
@@ -33,9 +33,12 @@ tappable = [n for n in nodes if n.get("clickable") == "true"]
 # (Compare with "is None": an XML element without children counts as false in Python.)
 match = None
 for group in (tappable, nodes):
-    match = next((n for n in group if label(n) == want), None)
-    if match is None:
-        match = next((n for n in group if label(n).startswith(want)), None)
+    for want in wants:
+        match = next((n for n in group if label(n) == want), None)
+        if match is None:
+            match = next((n for n in group if label(n).startswith(want)), None)
+        if match is not None:
+            break
     if match is not None:
         break
 if match is not None:
@@ -117,12 +120,12 @@ shot 04-funded
 # before reading where "Create vault" is.
 sleep 8
 tap_text "Create vault" 10 || failed=1
-# The wallet may ask to authorize again, then to sign, then to send; approve each step.
-for _ in 1 2 3 4; do
-  sleep 3
-  wallet_approve "Authorize" "Authorize dapp" ||
-    wallet_approve "Authorize" "Sign transaction" ||
-    wallet_approve "Send transaction to cluster" "Sending transaction" || true
+# The wallet asks to authorize again, then to send. Tap whichever button it shows, quickly:
+# the transaction's blockhash expires about a minute after Leash builds it.
+for _ in $(seq 1 15); do
+  sleep 2
+  adb shell dumpsys window | grep -q "mCurrentFocus.*$WALLET" || continue
+  tap_text "Send transaction to cluster|Authorize" 10 || true
 done
 wait_text "Vault balance" 120 || failed=1
 shot 05-vault
