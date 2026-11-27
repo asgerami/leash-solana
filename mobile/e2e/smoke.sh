@@ -113,6 +113,9 @@ shot 03-connected-setup
 tap_text "Get test funds" 10 || failed=1
 wait_text "Test SOL and 100 test USDC sent" 90 || failed=1
 shot 04-funded
+# The green "sent" banner hides itself after 6 seconds and the buttons move up: wait for that
+# before reading where "Create vault" is.
+sleep 8
 tap_text "Create vault" 10 || failed=1
 # The wallet may ask to authorize again, then to sign, then to send; approve each step.
 for _ in 1 2 3 4; do
