@@ -12,6 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
+      # The two Android builds and the emulator image don't fit on a runner's disk otherwise:
+      # remove big preinstalled toolchains we don't use (.NET, Haskell, CodeQL).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -44,6 +51,15 @@ jobs:
           git clone --depth 1 https://github.com/solana-mobile/mobile-wallet-adapter.git mwa
           cd mwa/android && ./gradlew :fakewallet:assembleDebug --no-daemon
 
+      # Keep the two APKs, drop the build leftovers before the emulator image is downloaded.
+      - name: Collect the APKs and clean up
+        run: |
+          mkdir -p "$RUNNER_TEMP/apks"
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apks/leash.apk"
+          cp mwa/android/fakewallet/build/outputs/apk/debug/fakewallet-debug.apk "$RUNNER_TEMP/apks/fakewallet.apk"
+          rm -rf mobile/android mobile/node_modules mwa ~/.gradle/caches
+          df -h /
+
       - name: Enable hardware acceleration for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -57,7 +73,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash mobile/e2e/smoke.sh mobile/android/app/build/outputs/apk/release/app-release.apk mwa/android/fakewallet/build/outputs/apk/debug/fakewallet-debug.apk
+          script: bash mobile/e2e/smoke.sh ${{ runner.temp }}/apks/leash.apk ${{ runner.temp }}/apks/fakewallet.apk
 
       - uses: actions/upload-artifact@v4
         if: always()
