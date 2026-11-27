@@ -48,7 +48,7 @@ if match is not None:
 PY
 )
     if [ -n "$bounds" ]; then
-      cp "$OUT/ui.xml" "$OUT/tap-$(echo "$text" | tr ' ' '-').xml"
+      cp "$OUT/ui.xml" "$OUT/tap-$(echo "$text" | tr -c "A-Za-z0-9\n" "-").xml"
       adb shell input tap $bounds
       echo "tapped: $text"
       return 0
@@ -125,9 +125,13 @@ tap_text "Create vault" 10 || failed=1
 for _ in $(seq 1 15); do
   sleep 2
   adb shell dumpsys window | grep -q "mCurrentFocus.*$WALLET" || continue
-  tap_text "Send transaction to cluster|Authorize" 10 || true
+  tap_text "Send transaction to cluster|Authorize" 10 && { sleep 3; shot 04b-after-wallet; }
 done
-wait_text "Vault balance" 120 || failed=1
+if ! wait_text "Vault balance" 120; then
+  failed=1
+  # Print what Leash shows instead (an error message, for example).
+  python3 -c 'import sys,xml.etree.ElementTree as E; print("on screen:", [n.get("text") for n in E.parse(sys.argv[1]).iter("node") if n.get("text")])' "$OUT/ui.xml"
+fi
 shot 05-vault
 
 # Crashes, if any.
