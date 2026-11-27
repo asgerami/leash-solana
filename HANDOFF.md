@@ -75,9 +75,13 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
   `mobile/src/lib/useLeash.ts`: the vault shows as soon as it loads, a failing part keeps its
   last value, and the error is shown and logged ("Leash refresh failed:" in logcat). Its
   "Leash crashed" was Gmail crashing in the emulator; the check now only counts Leash.
-- Run **46082368567** (with that fix) was still running at handoff. Check it:
-  `gh run view 46082368567`; its log prints the app's ReactNativeJS lines, which name the
-  failing read if any.
+- Run 46082368567 logged the failing reload: "undefined is not a function" while reading the
+  vault. Likely cause: on Hermes, `Buffer.subarray()` returns a plain Uint8Array, and Anchor's
+  decoder then calls `readUIntLE` on it. Fixed in `mobile/polyfill.js` (subarray returns a
+  Buffer); the app also logs which read fails, with its stack, and CI keeps the source map.
+- Run **46085398018** (with that fix) was still running at handoff. Check it:
+  `gh run view 46085398018`. Passing = "seen: Vault balance". If not, its log names the step
+  that fails ("Leash refresh failed (...)"), and the artifact has the source map.
 
 ## Left to do
 
