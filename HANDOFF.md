@@ -61,9 +61,13 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
 - Run 46068529990: **connecting the wallet works** (the Fake Wallet authorized Leash) and the
   faucet works. Its "Create vault" tap missed because the green "sent" banner hid itself just
   before the tap and the button moved up; the script now waits for it.
-- Run **46072569809** (with that fix) was still running at handoff. Check it: `gh run view 46072569809` or
-  the Actions tab; download the artifact for screenshots. If signing fails there, that is the
-  top priority: judges reject apps whose wallet flow fails.
+- Run 46072569809: the wallet **signed** "Create vault", but devnet answered "Blockhash not
+  found" (the test waited ~75 s on the wallet screen; also the app used a "confirmed"
+  blockhash, which a wallet checking against finalized state does not know yet). Fixed: the
+  app now uses a finalized blockhash (`mobile/src/lib/provider.ts`), the test taps faster.
+- Run **46076514095** (with those fixes) was still running at handoff. Check it:
+  `gh run view 46076514095` or the Actions tab; download the artifact for screenshots. If
+  sending fails there, that is the top priority: judges reject apps whose wallet flow fails.
 
 ## Left to do
 
