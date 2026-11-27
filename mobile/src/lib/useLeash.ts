@@ -74,16 +74,42 @@ export function useLeash() {
         setLoaded({ vault: key, state: null });
         return;
       }
-      const [balance, pending, activity] = await Promise.all([
+      // The vault is there: show it even if one of the other reads fails (free RPCs fail
+      // now and then). A failed part keeps its last good value and the error is shown.
+      const [balance, pending, activity] = await Promise.allSettled([
         client.vaultBalance(vaultAddress, vault.mint),
         client.fetchPending(vaultAddress),
         fetchActivity(connection, vaultAddress, ACTIVITY_LIMIT),
       ]);
-      setLoaded({ vault: key, state: { vault, balance, pending, activity } });
+      const failed = [balance, pending, activity].find(
+        (r): r is PromiseRejectedResult => r.status === "rejected"
+      );
+      setLoaded((prev) => {
+        const last = prev?.vault === key ? prev.state : null;
+        return {
+          vault: key,
+          state: {
+            vault,
+            balance:
+              balance.status === "fulfilled"
+                ? balance.value
+                : last?.balance ?? new BN(0),
+            pending:
+              pending.status === "fulfilled" ? pending.value : last?.pending ?? [],
+            activity:
+              activity.status === "fulfilled"
+                ? activity.value
+                : last?.activity ?? [],
+          },
+        };
+      });
+      if (failed) throw failed.reason;
       setError(null);
     } catch (e) {
-      // Keep showing the last good data; free RPCs fail now and then.
-      setError(String((e as Error)?.message ?? e));
+      // Keep showing the last good data; the message also goes to the device log.
+      const message = String((e as Error)?.message ?? e);
+      console.warn("Leash refresh failed:", message);
+      setError(message);
     }
   }, [client, connection, vaultAddress]);
 

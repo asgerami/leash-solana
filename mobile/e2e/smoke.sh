@@ -136,7 +136,9 @@ shot 05-vault
 
 # Crashes, if any.
 adb logcat -d > "$OUT/logcat.txt"
-if grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $LEASH" "$OUT/logcat.txt"; then
+# (Only Leash: other emulator apps such as Gmail crash now and then.)
+grep -E "ReactNativeJS" "$OUT/logcat.txt" | tail -20
+if grep -E "AndroidRuntime: Process: $LEASH" "$OUT/logcat.txt"; then
   echo "Leash crashed"
   failed=1
 fi
