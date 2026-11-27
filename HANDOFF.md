@@ -65,9 +65,13 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
   found" (the test waited ~75 s on the wallet screen; also the app used a "confirmed"
   blockhash, which a wallet checking against finalized state does not know yet). Fixed: the
   app now uses a finalized blockhash (`mobile/src/lib/provider.ts`), the test taps faster.
-- Run **46076514095** (with those fixes) was still running at handoff. Check it:
-  `gh run view 46076514095` or the Actions tab; download the artifact for screenshots. If
-  sending fails there, that is the top priority: judges reject apps whose wallet flow fails.
+- Run 46076514095: **the whole wallet flow works on chain.** Connect, faucet, then "Create
+  vault" was authorized, signed and sent by the Fake Wallet, and devnet ran InitializeVault +
+  Deposit + AddMerchant successfully (22:47:53 UTC, signer FS9K9b...CxjRh). The app still did not
+  show the vault screen within 2 minutes; that run saved no screenshots (a "|" in a file name).
+- Run **46079123586** (prints what the app shows instead) was still running at handoff. Check
+  it: `gh run view 46079123586`, download the `android-smoke` artifact, look at
+  `04b-after-wallet.png` and the "on screen:" line in the log.
 
 ## Left to do
 
