@@ -56,8 +56,10 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
   heading instead of the button), all fixed.
 - Run 46061689656 got as far as the wallet's Authorize screen, but its tap missed: the wallet
   moves its buttons down a moment after opening. The script now waits and retries the tap.
-- Run **46064792800** (with that fix) was still running at handoff. Check it:
-  `gh run view 46064792800` or the Actions tab; download the artifact for screenshots. If
+- Run 46064792800 still tapped the "AUTHORIZE DAPP" heading: the script's text matcher had a
+  Python bug (an XML element without children counts as false), now fixed.
+- Run **46068529990** (with that fix) was still running at handoff. Check it:
+  `gh run view 46068529990` or the Actions tab; download the artifact for screenshots. If
   connecting or signing fails there, that is the top priority: judges reject apps whose wallet
   flow fails.
 
