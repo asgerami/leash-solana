@@ -112,8 +112,10 @@ Keep a little devnet SOL in the faucet wallet (each visitor gets 0.03 SOL).
 - **Wallet**: any Mobile Wallet Adapter wallet set to devnet: Seed Vault on a Seeker, Phantom or
   Solflare. Set the wallet to devnet before connecting; if you switch later, Disconnect and
   connect again.
-- **App verification**: Phantom only lets the app sign again after connecting if the website
-  vouches for it. `app/public/.well-known/assetlinks.json` lists the package
+- **App verification**: Phantom only lets the app sign again after connecting if it can verify
+  the app; otherwise it refuses the saved connection. The app then opens the wallet once more
+  with a fresh connection (`mobile/src/lib/useLeash.ts`), so on Phantom you approve twice:
+  connect, then sign. The website vouches for the app too. `app/public/.well-known/assetlinks.json` lists the package
   (`com.leashsolana.app`) and the SHA-256 fingerprint of the key CI signs the APK with (the
   shared React Native debug key). A dApp Store build signed with the team's own key must put
   that key's fingerprint there.
