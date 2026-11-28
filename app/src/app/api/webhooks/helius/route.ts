@@ -4,10 +4,8 @@
 // they signed up. Helius sends the secret we gave it in the Authorization header.
 
 import { timingSafeEqual } from "crypto";
-import { formatUsdc, shortKey } from "@leash/sdk";
-import { DEMO } from "@/lib/demo";
+import { alertApprovalRequest } from "@/server/alerts/approval";
 import { approvalRequests } from "@/server/alerts/events";
-import { sendAlert } from "@/server/alerts/send";
 
 export const maxDuration = 30;
 
@@ -34,16 +32,7 @@ export async function POST(request: Request) {
   const totals = { requests: requests.length, sent: 0, failed: 0, skipped: 0 };
 
   for (const r of requests) {
-    const to = r.merchant.equals(DEMO.merchant)
-      ? "Compute Market (demo)"
-      : shortKey(r.merchant);
-    const result = await sendAlert(r.vault.toBase58(), {
-      title: `Your agent asks to pay ${formatUsdc(r.amount)} USDC`,
-      body: `To ${to}${
-        r.memo ? ` for “${r.memo}”` : ""
-      }. Approve or reject it in Leash.`,
-      url: `${origin}/#approvals`,
-    });
+    const result = await alertApprovalRequest(r, origin);
     totals.sent += result.sent;
     totals.failed += result.failed;
     totals.skipped += result.skipped;

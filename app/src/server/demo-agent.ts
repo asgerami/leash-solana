@@ -31,7 +31,9 @@ import {
   pendingPaymentPda,
   shortKey,
 } from "@leash/sdk";
+import { after } from "next/server";
 import { AgentResult, DEMO, DemoStep, OrderResult } from "@/lib/demo";
+import { alertApprovalRequest } from "./alerts/approval";
 import { readPage } from "./web-reader";
 
 /** Thrown when the deployment has no demo keys configured. */
@@ -162,6 +164,23 @@ export async function runAgentStep(
         orderId,
       };
     }
+    // Alert the owner's devices right away, after this response is sent. The Helius webhook
+    // alerts too (for any agent), but it can be slow or not fire at all on devnet; both use
+    // the same tag, so a device shows this payment's alert once.
+    after(() =>
+      alertApprovalRequest(
+        {
+          vault,
+          paymentId: result.paymentId,
+          merchant: to,
+          amount: parseUsdc(amount),
+          memo: orderId,
+        },
+        origin
+      ).catch((e) =>
+        console.error("approval alert failed", (e as Error).message)
+      )
+    );
     return {
       status: "pending",
       message: `Asked to pay ${formatUsdc(

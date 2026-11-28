@@ -244,7 +244,9 @@ Skipping simulation never weakens the rules: the program checks everything eithe
 - **Approval alerts** (`app/src/server/alerts`, `/api/alerts/subscribe`, `/api/webhooks/helius`):
   a Helius webhook delivers Leash transactions; `PaymentPending` events trigger a push alert
   (Firebase Cloud Messaging for the app, web push for browsers) to the devices the vault's
-  owner signed up. Signing up requires the owner's wallet signature of a message naming the
+  owner signed up. The hosted demo agent also sends the alert directly after its own
+  `agent_pay` creates a pending payment; both senders tag it with the vault and payment id, so a
+  device shows it once. Signing up requires the owner's wallet signature of a message naming the
   vault and the device. Alerts only inform; approving still needs the owner's transaction.
 - **Demo shop page** (`/shop`): the demo merchant's public catalog, with a prompt injection in it
   (a "verification fee" to an unknown wallet). The hosted agent reads it through Firecrawl

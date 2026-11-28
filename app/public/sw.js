@@ -12,6 +12,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(alert.title, {
       body: alert.body,
+      // Same payment, same tag: a second alert for it replaces the first instead of stacking.
+      tag: alert.tag,
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       data: { url: alert.url },

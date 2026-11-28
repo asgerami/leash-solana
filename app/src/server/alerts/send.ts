@@ -16,6 +16,8 @@ export interface Alert {
   body: string;
   /** Opened when the notification is tapped (browsers). */
   url: string;
+  /** Alerts with the same tag replace each other on a device instead of stacking up. */
+  tag?: string;
 }
 
 export interface SendResult {
@@ -129,7 +131,7 @@ async function sendFcm(deviceToken: string, alert: Alert): Promise<Outcome> {
           notification: { title: alert.title, body: alert.body },
           android: {
             priority: "high",
-            notification: { channel_id: "approvals" },
+            notification: { channel_id: "approvals", tag: alert.tag },
           },
         },
       }),
