@@ -13,6 +13,19 @@ WALLET=com.solana.mobilewalletadapter.fakewallet
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "screenshot: $1"; }
 
+# A slow emulator sometimes shows "<app> isn't responding" over everything: press "Wait".
+dismiss_anr() {
+  grep -qi "responding" "$OUT/ui.xml" 2>/dev/null || return 0
+  echo "dismissing a system 'isn't responding' dialog"
+  local xy
+  xy=$(python3 -c 'import re,sys,xml.etree.ElementTree as E
+for n in E.parse(sys.argv[1]).iter("node"):
+    if (n.get("text") or "").lower()=="wait":
+        a=list(map(int,re.findall(r"\d+",n.get("bounds")))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break' "$OUT/ui.xml")
+  if [ -n "$xy" ]; then adb shell input tap $xy; else adb shell input keyevent KEYCODE_BACK; fi
+  sleep 2
+}
+
 # Finds a view whose text (or content description) matches $1 and taps its centre.
 # Retries for up to $2 seconds (default 30) while screens load.
 tap_text() {
@@ -20,6 +33,7 @@ tap_text() {
   while [ $SECONDS -lt $end ]; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+    dismiss_anr
     local bounds
     bounds=$(python3 - "$OUT/ui.xml" "$text" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -65,6 +79,7 @@ wait_text() {
   while [ $SECONDS -lt $end ]; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+    dismiss_anr
     grep -qi "$1" "$OUT/ui.xml" && { echo "seen: $1"; return 0; }
     sleep 2
   done
@@ -82,6 +97,7 @@ wallet_approve() {
     sleep 4
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+    dismiss_anr
     grep -qi "$heading" "$OUT/ui.xml" || return 0
     echo "still on: $heading, tapping again"
   done
@@ -89,6 +105,7 @@ wallet_approve() {
 }
 
 failed=0
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb install -r "$WALLET_APK" && adb install -r "$LEASH_APK" || exit 1
 
