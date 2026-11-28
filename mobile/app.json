@@ -32,6 +32,20 @@
           "icon": "./assets/notification-icon.png",
           "color": "#2a3cff"
         }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Archivo_400Regular.ttf",
+            "./assets/fonts/Archivo_500Medium.ttf",
+            "./assets/fonts/Archivo_600SemiBold.ttf",
+            "./assets/fonts/Archivo_700Bold.ttf",
+            "./assets/fonts/JetBrainsMono_400Regular.ttf",
+            "./assets/fonts/JetBrainsMono_500Medium.ttf",
+            "./assets/fonts/Feather.ttf"
+          ]
+        }
       ]
     ]
   }
