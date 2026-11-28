@@ -1,7 +1,7 @@
 // The owner's vault: balance and today's spend, payments waiting for approval, the kill
 // switch, a way to make the demo agent act, and the history.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -15,7 +15,7 @@ import { Activity } from "../components/Activity";
 import { Approvals } from "../components/Approvals";
 import { Button, Card, NoticeBanner, StatusPill } from "../components/ui";
 import { DEMO } from "../lib/config";
-import { turnOnAlerts } from "../lib/alerts";
+import { alertsAreOn, turnOnAlerts } from "../lib/alerts";
 import { AgentStep, askAgent } from "../lib/demoApi";
 import { colors } from "../lib/theme";
 import { useAction } from "../lib/useAction";
@@ -31,6 +31,20 @@ export function VaultScreen({
   const { client, vaultAddress, owner } = leash;
   const { busy, notice, run } = useAction(leash.refresh);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Whether this phone already signed up for alerts (the phone remembers it).
+  const [alertsOn, setAlertsOn] = useState(false);
+  const ownerKey = owner?.toBase58();
+  useEffect(() => {
+    if (!owner) return;
+    let current = true;
+    alertsAreOn(owner).then((on) => current && setAlertsOn(on));
+    return () => {
+      current = false;
+    };
+    // ownerKey, not owner: the same wallet can come back as a new PublicKey object.
+  }, [ownerKey]);
+
   if (!client || !vaultAddress || !owner) return null;
 
   const { vault, balance, pending, activity } = state;
@@ -127,21 +141,31 @@ export function VaultScreen({
       {/* Push alerts: the phone buzzes when the agent asks for approval. */}
       <Card
         title="Approval alerts"
-        subtitle="Get a notification on this phone the moment your agent asks for approval."
+        subtitle={
+          alertsOn
+            ? "This phone gets a notification the moment your agent asks for approval."
+            : "Get a notification on this phone the moment your agent asks for approval."
+        }
       >
-        <Button
-          label="Turn on alerts"
-          variant="secondary"
-          busy={busy === "Alerts"}
-          disabled={busy !== null}
-          onPress={() =>
-            run(
-              "Alerts",
-              () => turnOnAlerts(owner, leash.signMessage),
-              "Alerts on: this phone will tell you when your agent asks"
-            )
-          }
-        />
+        <View style={{ gap: 10 }}>
+          {alertsOn && <StatusPill tone="active" label="Alerts on" />}
+          <Button
+            label={alertsOn ? "Turn on again" : "Turn on alerts"}
+            variant="secondary"
+            busy={busy === "Alerts"}
+            disabled={busy !== null}
+            onPress={() =>
+              run(
+                "Alerts",
+                async () => {
+                  await turnOnAlerts(owner, leash.signMessage);
+                  setAlertsOn(true);
+                },
+                "Alerts on: this phone will tell you when your agent asks"
+              )
+            }
+          />
+        </View>
       </Card>
 
       {/* Kill switch: pausing makes every agent payment fail on-chain */}

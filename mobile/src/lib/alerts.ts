@@ -4,6 +4,7 @@
 // the vault's owner asked for alerts on this device.
 
 import * as Notifications from "expo-notifications";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PublicKey } from "@solana/web3.js";
 import { utils } from "@anchor-lang/core";
 import { alertsConsentMessage, deviceId, vaultPda } from "@leash/sdk";
@@ -68,4 +69,13 @@ export async function turnOnAlerts(
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
+  await AsyncStorage.setItem(alertsKey(owner), "on");
+}
+
+// The phone remembers that it signed up, so the app can show "Alerts on" next time.
+const alertsKey = (owner: PublicKey) => `leash.alerts.${owner.toBase58()}`;
+
+/** Whether this phone has signed up for this owner's alerts. */
+export async function alertsAreOn(owner: PublicKey): Promise<boolean> {
+  return (await AsyncStorage.getItem(alertsKey(owner))) === "on";
 }
