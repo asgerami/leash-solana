@@ -2,14 +2,17 @@
 // transaction failed, but it is still on-chain with the program's error code.
 // The wording comes from the SDK, so it matches the web dashboard.
 
-import { Linking, StyleSheet, View } from "react-native";
+import { useState } from "react";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { ActivityItem, describeActivity, FeedIcon, FeedRow } from "@leash/sdk";
 import { explorerUrl } from "../lib/config";
-import { colors } from "../lib/theme";
-import { Card, IconBadge, IconName, PressableScale, Tone, Txt } from "./ui";
+import { colors, fonts, radius } from "../lib/theme";
+import { IconBadge, IconName, PressableScale, Tone, Txt } from "./ui";
 
-// How many rows show before "Show all": the newest ones matter most on a phone.
-const FIRST_ROWS = 8;
+/** The vault's history as display rows, newest first. */
+export function feedRows(items: ActivityItem[]): FeedRow[] {
+  return items.flatMap(describeActivity);
+}
 
 // Informational rows get an icon for what happened; payments use their status icon.
 const FEED_ICONS: Record<FeedIcon, IconName> = {
@@ -34,99 +37,183 @@ function badge(row: FeedRow): { name: IconName; tone: Tone } {
   return { name: "activity", tone: "info" };
 }
 
-export function Activity({
-  items,
-  showAll,
-  onShowAll,
-}: {
-  items: ActivityItem[];
-  showAll: boolean;
-  onShowAll: () => void;
-}) {
-  const rows = items.flatMap(describeActivity);
-  const blocked = rows.filter((r) => r.tone === "blocked").length;
-  const visible = showAll ? rows : rows.slice(0, FIRST_ROWS);
+const time = (t: number) =>
+  new Date(t * 1000).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+/** One transaction. Tapping it opens it in Solana Explorer. */
+function Row({ row, first }: { row: FeedRow; first: boolean }) {
+  const b = badge(row);
   return (
-    <Card
-      title="Activity"
-      subtitle={
-        blocked
-          ? `Read from the chain. ${blocked} blocked attempt${
-              blocked > 1 ? "s" : ""
-            }.`
-          : "Read from the chain."
-      }
+    <PressableScale
+      onPress={() => Linking.openURL(explorerUrl("tx", row.signature))}
+      accessibilityRole="link"
+      accessibilityLabel={row.title}
+      accessibilityHint="Opens the transaction in Solana Explorer"
+      style={[styles.row, !first && styles.rowLine]}
     >
-      {rows.length === 0 && (
-        <Txt variant="caption">
-          Nothing yet. Payments, approvals and blocked attempts appear here.
-        </Txt>
-      )}
-      {visible.map((row, i) => {
-        const b = badge(row);
-        return (
-          <PressableScale
-            key={row.key}
-            onPress={() => Linking.openURL(explorerUrl("tx", row.signature))}
-            accessibilityRole="link"
-            accessibilityLabel={row.title}
-            accessibilityHint="Opens the transaction in Solana Explorer"
-            style={[styles.row, i > 0 && styles.rowLine]}
-          >
-            <IconBadge name={b.name} tone={b.tone} size={30} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt
-                variant="body"
-                color={row.tone === "blocked" ? colors.badInk : colors.ink}
-                style={styles.title}
-              >
-                {row.title}
-              </Txt>
-              {row.detail && <Txt variant="caption">{row.detail}</Txt>}
-            </View>
-            {row.time && (
-              <Txt variant="monoSmall" style={{ marginTop: 2 }}>
-                {new Date(row.time * 1000).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </Txt>
-            )}
-          </PressableScale>
-        );
-      })}
-      {!showAll && rows.length > FIRST_ROWS && (
-        <PressableScale
-          onPress={onShowAll}
-          accessibilityLabel={`Show all ${rows.length}`}
-          style={styles.more}
+      <IconBadge name={b.name} tone={b.tone} size={36} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt
+          variant="body"
+          color={row.tone === "blocked" ? colors.badInk : colors.text}
+          style={styles.title}
         >
-          <Txt variant="label" color={colors.ink2}>
-            Show all {rows.length}
+          {row.title}
+        </Txt>
+        {row.detail && (
+          <Txt variant="caption" numberOfLines={2}>
+            {row.detail}
           </Txt>
-        </PressableScale>
+        )}
+      </View>
+      {row.time && <Txt variant="monoSmall">{time(row.time)}</Txt>}
+    </PressableScale>
+  );
+}
+
+/** A panel of transaction rows. */
+export function ActivityList({ rows }: { rows: FeedRow[] }) {
+  return (
+    <View style={styles.panel}>
+      {rows.map((row, i) => (
+        <Row key={row.key} row={row} first={i === 0} />
+      ))}
+    </View>
+  );
+}
+
+type Filter = "all" | "paid" | "pending" | "blocked";
+
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "paid", label: "Paid" },
+  { key: "pending", label: "Waiting" },
+  { key: "blocked", label: "Blocked" },
+];
+
+/** "Today", "Yesterday" or the date, for grouping rows by day. */
+function dayLabel(t: number | null): string {
+  if (!t) return "Pending confirmation";
+  const d = new Date(t * 1000);
+  const today = new Date();
+  const start = (x: Date) =>
+    new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(today) - start(d)) / 86_400_000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+/** The full history: filter by status, grouped by day. */
+export function ActivityPage({ items }: { items: ActivityItem[] }) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const all = feedRows(items);
+  const rows = filter === "all" ? all : all.filter((r) => r.tone === filter);
+  const counts: Record<Filter, number> = {
+    all: all.length,
+    paid: all.filter((r) => r.tone === "paid").length,
+    pending: all.filter((r) => r.tone === "pending").length,
+    blocked: all.filter((r) => r.tone === "blocked").length,
+  };
+
+  // Rows are newest first, so each day's rows are already together.
+  const groups: { day: string; rows: FeedRow[] }[] = [];
+  for (const row of rows) {
+    const day = dayLabel(row.time);
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.rows.push(row);
+    else groups.push({ day, rows: [row] });
+  }
+
+  return (
+    <View style={{ gap: 14 }}>
+      <View style={styles.filters} accessibilityRole="tablist">
+        {FILTERS.map((f) => {
+          const on = f.key === filter;
+          return (
+            <PressableScale
+              key={f.key}
+              onPress={() => setFilter(f.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${f.label}, ${counts[f.key]}`}
+              style={[styles.filter, on && styles.filterOn]}
+            >
+              <Text style={[styles.filterText, on && { color: colors.text }]}>
+                {f.label}
+              </Text>
+              <Text style={[styles.filterCount, on && { color: colors.accentInk }]}>
+                {counts[f.key]}
+              </Text>
+            </PressableScale>
+          );
+        })}
+      </View>
+
+      {groups.length === 0 ? (
+        <View style={styles.empty}>
+          <Txt variant="label">
+            {all.length === 0
+              ? "Nothing yet. Payments, approvals and blocked attempts appear here."
+              : "No transactions with this status yet."}
+          </Txt>
+        </View>
+      ) : (
+        groups.map((g) => (
+          <View key={g.day} style={{ gap: 8 }}>
+            <Txt variant="label" style={{ paddingHorizontal: 4 }}>
+              {g.day}
+            </Txt>
+            <ActivityList rows={g.rows} />
+          </View>
+        ))
       )}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.panel,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 14,
+  },
   row: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 12,
-    paddingVertical: 11,
+    paddingVertical: 13,
   },
   rowLine: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
   },
   title: { fontSize: 14, lineHeight: 19 },
-  more: {
-    alignSelf: "stretch",
+  filters: { flexDirection: "row", gap: 8 },
+  filter: {
+    flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
+    gap: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  filterOn: { backgroundColor: colors.raised, borderColor: colors.lineStrong },
+  filterText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3 },
+  filterCount: { fontFamily: fonts.mono, fontSize: 11.5, color: colors.text3 },
+  empty: {
+    borderRadius: radius.panel,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.lineStrong,
+    padding: 20,
+    alignItems: "center",
   },
 });

@@ -15,16 +15,16 @@ import type { Leash } from "../lib/useLeash";
 const POINTS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "shield",
-    title: "Rules on-chain",
+    title: "Rules live on-chain",
     text: "Caps, an allowlist and approvals, enforced by a Solana program.",
   },
   {
     icon: "bell",
-    title: "Approve from here",
-    text: "Bigger payments wait for you. Your phone tells you when.",
+    title: "Approve from your phone",
+    text: "Bigger payments wait for you, and your phone tells you when.",
   },
   {
-    icon: "power",
+    icon: "pause",
     title: "One-tap kill switch",
     text: "Every agent payment fails on-chain until you resume.",
   },
@@ -34,17 +34,12 @@ export function ConnectScreen({ leash }: { leash: Leash }) {
   const { busy, notice, run } = useAction();
   return (
     <View style={styles.screen}>
-      <View style={styles.top}>
-        <View style={styles.brand}>
-          <Image
-            source={require("../../assets/icon.png")}
-            style={styles.mark}
-            accessibilityIgnoresInvertColors
-          />
-          <Txt variant="title" style={{ fontSize: 18 }}>
-            Leash
-          </Txt>
-        </View>
+      <View style={{ gap: 18 }}>
+        <Image
+          source={require("../../assets/icon.png")}
+          style={styles.mark}
+          accessibilityIgnoresInvertColors
+        />
         <Txt variant="headline" style={styles.headline}>
           Give your AI agent a wallet. Keep it on a leash.
         </Txt>
@@ -57,7 +52,7 @@ export function ConnectScreen({ leash }: { leash: Leash }) {
       <View style={styles.points}>
         {POINTS.map((p) => (
           <View key={p.title} style={styles.point}>
-            <IconBadge name={p.icon} tone="accent" size={36} />
+            <IconBadge name={p.icon} tone="accent" size={40} />
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="title" style={{ fontSize: 15 }}>
                 {p.title}
@@ -93,15 +88,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     paddingHorizontal: 24,
-    paddingTop: 28,
+    paddingTop: 36,
     paddingBottom: 20,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.bg,
   },
-  top: { gap: 16 },
-  brand: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 20 },
-  mark: { width: 32, height: 32, borderRadius: 9 },
-  headline: { fontSize: 32, lineHeight: 37 },
-  points: { gap: 18 },
+  mark: { width: 52, height: 52, borderRadius: 15 },
+  headline: { fontSize: 34, lineHeight: 39, letterSpacing: -0.9 },
+  points: { gap: 20 },
   point: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
   noticeLayer: { position: "absolute", top: 8, left: 16, right: 16 },
 });

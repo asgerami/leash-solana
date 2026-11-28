@@ -6,8 +6,8 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "leash",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#f3f4f6",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0c14",
     "android": {
       "package": "com.leashsolana.app",
       "adaptiveIcon": {
@@ -23,7 +23,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
           "resizeMode": "contain",
-          "backgroundColor": "#f3f4f6"
+          "backgroundColor": "#0a0c14"
         }
       ],
       [

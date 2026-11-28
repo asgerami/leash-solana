@@ -1,5 +1,6 @@
 // Small styled building blocks shared by every screen: text styles, icons, panels, buttons,
-// chips, status pills and the result banner. Every screen uses these, so the app has one look.
+// chips, status pills, the tab bar and the result banner. Every screen uses these, so the app
+// has one look.
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -39,9 +40,12 @@ export function useReducedMotion(): boolean {
   return reduce;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 /**
  * A pressable that sinks to 97% while held: the press is acknowledged the moment it happens.
- * Transform only, on the native thread.
+ * Transform only, on the native thread. The pressable itself is animated, so layout styles
+ * (flex, widths) apply to it directly.
  */
 export function PressableScale({
   onPress,
@@ -51,14 +55,16 @@ export function PressableScale({
   accessibilityLabel,
   accessibilityRole = "button",
   accessibilityHint,
+  accessibilityState,
 }: {
   onPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
   accessibilityLabel?: string;
-  accessibilityRole?: "button" | "link";
+  accessibilityRole?: "button" | "link" | "tab";
   accessibilityHint?: string;
+  accessibilityState?: { selected?: boolean };
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (value: number, duration: number) =>
@@ -68,7 +74,6 @@ export function PressableScale({
       easing: easeOut,
       useNativeDriver: true,
     }).start();
-  // The pressable itself is animated, so layout styles (flex, widths) apply to it directly.
   return (
     <AnimatedPressable
       onPress={onPress}
@@ -78,7 +83,7 @@ export function PressableScale({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
       style={[style, { transform: [{ scale }] }]}
     >
       {children}
@@ -86,61 +91,59 @@ export function PressableScale({
   );
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 // ---------- Text ----------
 
 const TEXT = StyleSheet.create({
-  display: {
+  hero: {
     fontFamily: fonts.semibold,
-    fontSize: 44,
-    lineHeight: 50,
-    letterSpacing: -1.4,
-    color: colors.ink,
+    fontSize: 52,
+    lineHeight: 58,
+    letterSpacing: -1.8,
+    color: colors.text,
   },
   headline: {
     fontFamily: fonts.semibold,
-    fontSize: 30,
-    lineHeight: 35,
-    letterSpacing: -0.8,
-    color: colors.ink,
+    fontSize: 28,
+    lineHeight: 33,
+    letterSpacing: -0.7,
+    color: colors.text,
   },
   title: {
     fontFamily: fonts.semibold,
     fontSize: 16,
     lineHeight: 21,
     letterSpacing: -0.2,
-    color: colors.ink,
+    color: colors.text,
   },
   body: {
     fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 22,
-    color: colors.ink2,
+    color: colors.text2,
   },
   label: {
     fontFamily: fonts.medium,
     fontSize: 13,
     lineHeight: 18,
-    color: colors.ink3,
+    color: colors.text3,
   },
   caption: {
     fontFamily: fonts.regular,
     fontSize: 12.5,
     lineHeight: 17,
-    color: colors.ink3,
+    color: colors.text3,
   },
   mono: {
     fontFamily: fonts.mono,
     fontSize: 13,
     lineHeight: 18,
-    color: colors.ink,
+    color: colors.text,
   },
   monoSmall: {
     fontFamily: fonts.mono,
     fontSize: 11.5,
     lineHeight: 16,
-    color: colors.ink3,
+    color: colors.text3,
   },
 });
 
@@ -177,42 +180,43 @@ export function Txt({
 const GLYPHS = {
   "activity": 61696,
   "alert-circle": 61698,
-  "alert-triangle": 61700,
   "arrow-up-right": 61719,
   "bell": 61726,
   "bell-off": 61727,
+  "box": 61733,
   "check": 61739,
   "check-circle": 61740,
+  "chevron-left": 61743,
   "chevron-right": 61744,
   "clock": 61753,
-  "copy": 61767,
   "cpu": 61776,
-  "database": 61780,
   "download": 61787,
   "external-link": 61794,
+  "globe": 61820,
+  "home": 61828,
+  "info": 61831,
   "key": 61834,
   "link": 61838,
+  "list": 61841,
   "lock": 61843,
   "log-out": 61845,
   "pause": 61874,
   "pause-circle": 61875,
   "play": 61886,
   "play-circle": 61887,
-  "plus": 61888,
-  "power": 61892,
   "radio": 61894,
   "refresh-cw": 61896,
+  "settings": 61907,
   "share-2": 61909,
   "shield": 61910,
   "shopping-bag": 61912,
   "slash": 61919,
   "sliders": 61920,
-  "smartphone": 61921,
   "terminal": 61934,
-  "trash-2": 61942,
   "upload": 61955,
   "user-minus": 61959,
   "user-plus": 61960,
+  "wifi": 61971,
   "x": 61974,
   "x-circle": 61975,
   "zap": 61979,
@@ -223,7 +227,7 @@ export type IconName = keyof typeof GLYPHS;
 export function Icon({
   name,
   size = 18,
-  color = colors.ink,
+  color = colors.text,
   style,
 }: {
   name: IconName;
@@ -242,33 +246,6 @@ export function Icon({
     >
       {String.fromCharCode(GLYPHS[name])}
     </Text>
-  );
-}
-
-/** An icon in a soft circle: marks what a row is about at a glance. */
-export function IconBadge({
-  name,
-  tone = "info",
-  size = 32,
-}: {
-  name: IconName;
-  tone?: Tone;
-  size?: number;
-}) {
-  const t = TONES[tone];
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: t.bg,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Icon name={name} size={Math.round(size * 0.5)} color={t.icon} />
-    </View>
   );
 }
 
@@ -298,7 +275,7 @@ export const TONES: Record<
     label: "Needs approval",
     bg: colors.warnSoft,
     fg: colors.warnInk,
-    icon: colors.warnInk,
+    icon: colors.warn,
     glyph: "clock",
   },
   blocked: {
@@ -310,9 +287,9 @@ export const TONES: Record<
   },
   info: {
     label: "Info",
-    bg: colors.sunken,
-    fg: colors.ink2,
-    icon: colors.ink2,
+    bg: colors.raised,
+    fg: colors.text2,
+    icon: colors.text2,
     glyph: "activity",
   },
   active: {
@@ -333,10 +310,37 @@ export const TONES: Record<
     label: "",
     bg: colors.accentSoft,
     fg: colors.accentInk,
-    icon: colors.accent,
+    icon: colors.accentInk,
     glyph: "zap",
   },
 };
+
+/** An icon in a soft circle: marks what a row is about at a glance. */
+export function IconBadge({
+  name,
+  tone = "info",
+  size = 32,
+}: {
+  name: IconName;
+  tone?: Tone;
+  size?: number;
+}) {
+  const t = TONES[tone];
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: t.bg,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon name={name} size={Math.round(size * 0.48)} color={t.icon} />
+    </View>
+  );
+}
 
 /** A status chip: always an icon and a label next to the color, never color alone. */
 export function StatusPill({
@@ -398,14 +402,47 @@ export function Card({
   );
 }
 
+/** A heading above a group, with an optional link on the right ("See all"). */
+export function SectionHeader({
+  title,
+  action,
+  onAction,
+  right,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+  right?: ReactNode;
+}) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Txt variant="title" style={{ flex: 1 }}>
+        {title}
+      </Txt>
+      {right}
+      {action && onAction && (
+        <PressableScale
+          onPress={onAction}
+          accessibilityLabel={action}
+          style={styles.sectionAction}
+        >
+          <Text style={styles.sectionActionText}>{action}</Text>
+          <Icon name="chevron-right" size={15} color={colors.accentInk} />
+        </PressableScale>
+      )}
+    </View>
+  );
+}
+
 export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.divider, style]} />;
 }
 
-/** The connected wallet, as a dark pill like the web dashboard's wallet button. */
+/** The connected wallet, as a pill like the web dashboard's wallet button. */
 export function AccountPill({ address }: { address: string }) {
   return (
     <View style={styles.account} accessibilityLabel={`Connected as ${address}`}>
+      <View style={styles.accountDot} />
       <Text style={styles.accountText}>{address}</Text>
     </View>
   );
@@ -433,14 +470,24 @@ export function Header({ right }: { right?: ReactNode }) {
   );
 }
 
+/** A page title for the inner tabs. */
+export function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <View style={{ gap: 4, paddingTop: 6, paddingBottom: 4 }}>
+      <Txt variant="headline">{title}</Txt>
+      {subtitle && <Txt variant="caption">{subtitle}</Txt>}
+    </View>
+  );
+}
+
 // ---------- Buttons ----------
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.ink, fg: "#ffffff", border: colors.ink },
-  secondary: { bg: colors.surface, fg: colors.ink, border: colors.lineStrong },
-  ghost: { bg: "transparent", fg: colors.ink2, border: "transparent" },
+  primary: { bg: colors.accent, fg: colors.onAccent, border: colors.accent },
+  secondary: { bg: colors.raised, fg: colors.text, border: colors.lineStrong },
+  ghost: { bg: "transparent", fg: colors.text2, border: "transparent" },
   danger: { bg: colors.bad, fg: "#ffffff", border: colors.bad },
 };
 
@@ -473,7 +520,7 @@ export function Button({
       style={[
         styles.button,
         {
-          height: small ? 38 : 50,
+          height: small ? 38 : 52,
           paddingHorizontal: small ? 14 : 20,
           backgroundColor: v.bg,
           borderColor: v.border,
@@ -502,11 +549,163 @@ export function Button({
   );
 }
 
+/** A round quick action under the balance, like a wallet's Send / Receive. */
+export function RoundAction({
+  icon,
+  label,
+  onPress,
+  busy,
+  disabled,
+  badge,
+  tone,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  busy?: boolean;
+  disabled?: boolean;
+  badge?: number;
+  tone?: "accent" | "bad";
+}) {
+  const fill =
+    tone === "accent" ? colors.accent : tone === "bad" ? colors.badSoft : colors.raised;
+  const ink =
+    tone === "accent" ? colors.onAccent : tone === "bad" ? colors.badInk : colors.text;
+  return (
+    <PressableScale
+      onPress={onPress}
+      disabled={disabled || busy}
+      accessibilityLabel={label}
+      style={[styles.round, (disabled || busy) && { opacity: 0.5 }]}
+    >
+      <View style={[styles.roundCircle, { backgroundColor: fill }]}>
+        {busy ? (
+          <ActivityIndicator size="small" color={ink} />
+        ) : (
+          <Icon name={icon} size={21} color={ink} />
+        )}
+        {badge ? (
+          <View style={styles.roundBadge}>
+            <Text style={styles.roundBadgeText}>{badge}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={styles.roundLabel} numberOfLines={1}>
+        {label}
+      </Text>
+    </PressableScale>
+  );
+}
+
+/** A tappable settings row: icon, label, value or chevron. */
+export function ListRow({
+  icon,
+  label,
+  value,
+  onPress,
+  danger,
+  first,
+}: {
+  icon: IconName;
+  label: string;
+  value?: ReactNode;
+  onPress?: () => void;
+  danger?: boolean;
+  first?: boolean;
+}) {
+  const body = (
+    <>
+      <Icon name={icon} size={18} color={danger ? colors.badInk : colors.text2} />
+      <Text
+        style={[styles.rowLabel, danger && { color: colors.badInk }]}
+        numberOfLines={1}
+      >
+        {label}
+      </Text>
+      {typeof value === "string" ? (
+        <Text style={styles.rowValue} numberOfLines={1}>
+          {value}
+        </Text>
+      ) : (
+        value
+      )}
+      {onPress && !danger && (
+        <Icon name="chevron-right" size={16} color={colors.text3} />
+      )}
+    </>
+  );
+  const style = [styles.listRow, !first && styles.listRowLine];
+  return onPress ? (
+    <PressableScale onPress={onPress} accessibilityLabel={label} style={style}>
+      {body}
+    </PressableScale>
+  ) : (
+    <View style={style}>{body}</View>
+  );
+}
+
+// ---------- Tab bar ----------
+
+export type TabKey = "home" | "agent" | "activity" | "settings";
+
+const TABS: { key: TabKey; label: string; icon: IconName }[] = [
+  { key: "home", label: "Home", icon: "home" },
+  { key: "agent", label: "Agent", icon: "cpu" },
+  { key: "activity", label: "Activity", icon: "list" },
+  { key: "settings", label: "Settings", icon: "settings" },
+];
+
+export function TabBar({
+  tab,
+  onTab,
+  badges,
+}: {
+  tab: TabKey;
+  onTab: (tab: TabKey) => void;
+  badges?: Partial<Record<TabKey, number>>;
+}) {
+  return (
+    <View style={styles.tabBar} accessibilityRole="tablist">
+      {TABS.map((t) => {
+        const on = t.key === tab;
+        const badge = badges?.[t.key];
+        return (
+          <PressableScale
+            key={t.key}
+            onPress={() => onTab(t.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={t.label}
+            accessibilityState={{ selected: on }}
+            style={styles.tab}
+          >
+            <View>
+              <Icon
+                name={t.icon}
+                size={21}
+                color={on ? colors.accentInk : colors.text3}
+              />
+              {badge ? <View style={styles.tabDot} /> : null}
+            </View>
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: on ? colors.text : colors.text3 },
+              ]}
+            >
+              {t.label}
+            </Text>
+          </PressableScale>
+        );
+      })}
+    </View>
+  );
+}
+
 // ---------- The result banner ----------
 
 /**
  * The result of the last action, floating over the top of the screen. It slides in from
- * above (fades only, with reduced motion) and leaves the same way.
+ * above (fades only, with reduced motion) and leaves the same way, faster.
  */
 export function NoticeBanner({ notice }: { notice: Notice | null }) {
   const reduce = useReducedMotion();
@@ -524,7 +723,6 @@ export function NoticeBanner({ notice }: { notice: Notice | null }) {
         useNativeDriver: true,
       }).start();
     } else {
-      // Leaving is quicker than arriving: the system is done, get out of the way.
       Animated.timing(progress, {
         toValue: 0,
         duration: 160,
@@ -581,6 +779,25 @@ export const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 14,
   },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 4,
+    marginTop: 8,
+  },
+  sectionAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    paddingVertical: 6,
+    paddingLeft: 8,
+  },
+  sectionActionText: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.accentInk,
+  },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   header: {
     flexDirection: "row",
@@ -589,27 +806,29 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 9 },
-  mark: { width: 28, height: 28, borderRadius: 8 },
+  mark: { width: 30, height: 30, borderRadius: 9 },
   network: {
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.surface,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  networkText: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    color: colors.ink2,
-  },
+  networkText: { fontFamily: fonts.medium, fontSize: 11, color: colors.text2 },
   account: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
     borderRadius: radius.pill,
-    backgroundColor: colors.ink,
-    paddingHorizontal: 12,
+    backgroundColor: colors.raised,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 11,
     paddingVertical: 7,
   },
-  accountText: { fontFamily: fonts.monoMedium, fontSize: 12, color: "#ffffff" },
+  // The wallet is connected: a live state, so a dot is meaningful here.
+  accountDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.good },
+  accountText: { fontFamily: fonts.monoMedium, fontSize: 12, color: colors.text },
   button: {
     borderRadius: radius.pill,
     borderWidth: 1,
@@ -618,6 +837,47 @@ export const styles = StyleSheet.create({
   },
   buttonInner: { flexDirection: "row", alignItems: "center", gap: 8 },
   buttonText: { fontFamily: fonts.semibold, letterSpacing: -0.1 },
+  round: { alignItems: "center", gap: 8, flex: 1 },
+  roundCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  roundBadge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: colors.warn,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: colors.bg,
+  },
+  roundBadgeText: { fontFamily: fonts.bold, fontSize: 11, color: colors.bg },
+  roundLabel: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.text2 },
+  listRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 15,
+  },
+  listRowLine: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+  },
+  rowLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
+  rowValue: {
+    fontFamily: fonts.mono,
+    fontSize: 12.5,
+    color: colors.text3,
+    maxWidth: "50%",
+  },
   pill: {
     flexDirection: "row",
     alignItems: "center",
@@ -633,39 +893,55 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.sunken,
+    backgroundColor: colors.raised,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  chipLabel: { fontFamily: fonts.regular, fontSize: 12, color: colors.ink3 },
-  chipValue: { fontFamily: fonts.monoMedium, fontSize: 12, color: colors.ink },
+  chipLabel: { fontFamily: fonts.regular, fontSize: 12, color: colors.text3 },
+  chipValue: { fontFamily: fonts.monoMedium, fontSize: 12, color: colors.text },
+  tabBar: {
+    flexDirection: "row",
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+    paddingTop: 8,
+    paddingBottom: 6,
+  },
+  tab: { flex: 1, alignItems: "center", gap: 4, paddingVertical: 4 },
+  tabLabel: { fontFamily: fonts.medium, fontSize: 11.5 },
+  // Something waits for the owner on that tab (an approval): a real state, not decoration.
+  tabDot: {
+    position: "absolute",
+    top: -1,
+    right: -5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.warn,
+    borderWidth: 1.5,
+    borderColor: colors.surface,
+  },
   notice: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.raised,
     borderRadius: radius.inner,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.lineStrong,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    // A soft, ink-tinted lift so the banner reads as floating over the page.
-    shadowColor: colors.ink,
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    shadowColor: "#000000",
+    shadowOpacity: 0.4,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
   noticeText: {
     flex: 1,
     fontFamily: fonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: colors.ink,
+    color: colors.text,
   },
 });
-
-/** Kept for callers that only want a status color. */
-export function toneDot(tone: Tone): string {
-  return TONES[tone].icon;
-}

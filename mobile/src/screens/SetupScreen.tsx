@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 28,
     gap: 12,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.bg,
   },
   step: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   stepNumber: {
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  stepNumberText: { fontFamily: fonts.monoMedium, fontSize: 13, color: colors.ink },
+  stepNumberText: { fontFamily: fonts.monoMedium, fontSize: 13, color: colors.text },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   noticeLayer: { position: "absolute", top: 8, left: 16, right: 16 },
 });
