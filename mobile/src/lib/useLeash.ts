@@ -3,6 +3,7 @@
 // (for example when the agent asks for an approval).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppState } from "react-native";
 import { Buffer } from "buffer";
 import { BN, ProgramAccount } from "@anchor-lang/core";
 import { PublicKey, Transaction } from "@solana/web3.js";
@@ -57,6 +58,22 @@ function connectionRefused(e: unknown): boolean {
   return err?.code === -1 || /authoriz/i.test(String(err?.message ?? ""));
 }
 
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/**
+ * Waits until the wallet app has closed and Leash is in front again. Opening the wallet while
+ * it is still closing the last session makes it drop the new one (it can't tell which app is
+ * asking).
+ */
+async function backInFront(): Promise<void> {
+  await sleep(500);
+  const deadline = Date.now() + 5_000;
+  while (AppState.currentState !== "active" && Date.now() < deadline) {
+    await sleep(100);
+  }
+  await sleep(700);
+}
+
 /** Tries the normal way; if the wallet refuses the saved connection, uses a fresh one. */
 async function withFallback<T>(
   normal: () => Promise<T>,
@@ -70,6 +87,7 @@ async function withFallback<T>(
   } catch (e) {
     if (!connectionRefused(e)) throw e;
     freshOnly.current = true;
+    await backInFront();
     return fresh();
   }
 }
