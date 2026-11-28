@@ -110,7 +110,13 @@ Keep a little devnet SOL in the faucet wallet (each visitor gets 0.03 SOL).
   `leash-v1.0.0.apk` to the release, downloadable by anyone. Install it on the phone (allow
   "install unknown apps").
 - **Wallet**: any Mobile Wallet Adapter wallet set to devnet: Seed Vault on a Seeker, Phantom or
-  Solflare.
+  Solflare. Set the wallet to devnet before connecting; if you switch later, Disconnect and
+  connect again.
+- **App verification**: Phantom only lets the app sign again after connecting if the website
+  vouches for it. `app/public/.well-known/assetlinks.json` lists the package
+  (`com.leashsolana.app`) and the SHA-256 fingerprint of the key CI signs the APK with (the
+  shared React Native debug key). A dApp Store build signed with the team's own key must put
+  that key's fingerprint there.
 - **Demo on the phone**: connect, get test funds, create the vault, then tap "Buy a dataset,
   8 USDC". The payment appears under Approvals; approve it in the wallet app. "Pay a stranger"
   and "Overspend" show the chain blocking the agent, with the error code in Activity.
