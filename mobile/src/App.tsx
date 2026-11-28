@@ -1,6 +1,7 @@
 // The app root: wallet connection, then one of three screens depending on the owner's state.
 
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, View } from "react-native";
+import { Txt } from "./components/ui";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { MobileWalletProvider } from "@wallet-ui/react-native-web3js";
@@ -35,7 +36,13 @@ function Home() {
   if (leash.state === undefined) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.ink} />
+        <Image
+          source={require("../assets/icon.png")}
+          style={styles.mark}
+          accessibilityIgnoresInvertColors
+        />
+        <ActivityIndicator color={colors.ink3} />
+        <Txt variant="caption">Reading your vault from the chain</Txt>
       </View>
     );
   }
@@ -45,5 +52,6 @@ function Home() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
+  mark: { width: 44, height: 44, borderRadius: 12, marginBottom: 6 },
 });

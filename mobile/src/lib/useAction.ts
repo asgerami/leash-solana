@@ -23,7 +23,9 @@ export function useAction(onDone?: () => Promise<void> | void) {
 
   /**
    * `success` is the message shown when the action works: a fixed text, or one built from
-   * the action's result (the demo agent reports whether the chain paid or blocked it).
+   * the action's result (the demo agent reports whether the chain paid or blocked it). A
+   * function may return a tone with no text: the screen shows the result itself (the agent
+   * console), so only the haptic plays.
    */
   const run = useCallback(
     async <T>(
@@ -38,7 +40,7 @@ export function useAction(onDone?: () => Promise<void> | void) {
           typeof success === "function"
             ? success(result)
             : { tone: "good", text: success ?? `${label}: done` };
-        setNotice(shown);
+        if (shown.text) setNotice(shown);
         Haptics.notificationAsync(
           shown.tone === "good"
             ? Haptics.NotificationFeedbackType.Success
