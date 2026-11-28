@@ -10,11 +10,17 @@ Leash
 
 On-chain spending limits for AI agents: give your agent a wallet, keep it on a leash.
 
+## Keywords
+
+AI agent wallet, agentic payments, x402-style HTTP 402 payments, USDC, non-custodial PDA vault,
+on-chain spending guardrails, human-in-the-loop approvals, prompt-injection defense, kill switch,
+Solana Actions and Blinks, Mobile Wallet Adapter, Seeker, Firecrawl.
+
 ## Short description
 
-Leash holds USDC in a Solana vault that an AI agent can spend from, but only within rules the
-owner sets: a per-payment cap, a daily cap, a merchant allowlist, owner approval above a
-threshold, and a kill switch. A Solana program enforces them, so even a tricked, buggy or stolen
+Leash holds USDC in a non-custodial Solana vault that an AI agent pays from, x402-style (the
+merchant answers HTTP 402 Payment Required), but only within rules the owner sets: a per-payment
+cap, a daily cap, a merchant allowlist, owner approval above a threshold, and a kill switch. A Solana program enforces them, so even a tricked, buggy or stolen
 agent cannot overspend. Owners approve payments from the web or from their Android phone.
 
 ## Full description
