@@ -79,8 +79,10 @@ get test funds, create a vault, with screenshots and logcat in the `android-smok
   vault. Likely cause: on Hermes, `Buffer.subarray()` returns a plain Uint8Array, and Anchor's
   decoder then calls `readUIntLE` on it. Fixed in `mobile/polyfill.js` (subarray returns a
   Buffer); the app also logs which read fails, with its stack, and CI keeps the source map.
-- Run **46085398018** (with that fix) was still running at handoff. Check it:
-  `gh run view 46085398018`. Passing = "seen: Vault balance". If not, its log names the step
+- Run 46085398018 never reached the app: the emulator's launcher froze ("isn't responding"
+  dialog). The test now hides and dismisses those dialogs.
+- Run **46088305412** (with that fix) was still running at handoff. Check it:
+  `gh run view 46088305412`. Passing = "seen: Vault balance". If not, its log names the step
   that fails ("Leash refresh failed (...)"), and the artifact has the source map.
 
 ## Left to do
