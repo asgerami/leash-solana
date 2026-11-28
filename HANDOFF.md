@@ -44,46 +44,24 @@ After reading, delete this file in its own commit ("Remove the handoff note").
 - Pitch deck: a claude.ai artifact, https://claude.ai/artifact/Mr81L3XBEgVmxryoQgJaD6 (private;
   Amir shares it from its Share menu). Not yet updated for Firecrawl; team names are a placeholder.
 
-## In progress: Android emulator smoke test
+## Done: Android emulator smoke test (passes)
 
 `.github/workflows/android-smoke.yml` (run by hand from the Actions tab) builds an x86_64 APK and
-Solana Mobile's Fake Wallet, then `mobile/e2e/smoke.sh` drives an emulator: connect the wallet,
-get test funds, create a vault, with screenshots and logcat in the `android-smoke` artifact.
+Solana Mobile's Fake Wallet, then `mobile/e2e/smoke.sh` drives an emulator like a judge: connect
+the wallet, get test funds, create a vault (authorize, sign, send), and see the vault screen.
+Screenshots and logcat are in the run's `android-smoke` artifact.
 
-- Earlier runs showed: the APK **installs and launches without crashing**, shows the Connect
-  screen, and Connect opens the Fake Wallet's authorize screen with our name and icon.
-- They failed only because of test bugs (disk space, APK path, tapping the "AUTHORIZE DAPP"
-  heading instead of the button), all fixed.
-- Runs 46061689656 and 46064792800 reached the wallet's Authorize screen, but the script tapped
-  the "AUTHORIZE DAPP" heading instead of the button (touch log: x=107, y=104). Cause: a Python
-  bug in its text matcher (an XML element without children counts as false). Fixed; the script
-  now also prefers tappable elements and retries until the wallet screen closes.
-- Run 46068529990: **connecting the wallet works** (the Fake Wallet authorized Leash) and the
-  faucet works. Its "Create vault" tap missed because the green "sent" banner hid itself just
-  before the tap and the button moved up; the script now waits for it.
-- Run 46072569809: the wallet **signed** "Create vault", but devnet answered "Blockhash not
-  found" (the test waited ~75 s on the wallet screen; also the app used a "confirmed"
-  blockhash, which a wallet checking against finalized state does not know yet). Fixed: the
-  app now uses a finalized blockhash (`mobile/src/lib/provider.ts`), the test taps faster.
-- Run 46076514095: **the whole wallet flow works on chain.** Connect, faucet, then "Create
-  vault" was authorized, signed and sent by the Fake Wallet, and devnet ran InitializeVault +
-  Deposit + AddMerchant successfully (22:47:53 UTC, signer FS9K9b...CxjRh). The app still did not
-  show the vault screen within 2 minutes; that run saved no screenshots (a "|" in a file name).
-- Run 46079123586: the app showed "Vault created" but stayed on the setup screen. Its reload
-  needed the vault, balance, pending list and activity to all load; one of them kept failing
-  on the phone (the same reads work from Node), so the error was swallowed. Fixed in
-  `mobile/src/lib/useLeash.ts`: the vault shows as soon as it loads, a failing part keeps its
-  last value, and the error is shown and logged ("Leash refresh failed:" in logcat). Its
-  "Leash crashed" was Gmail crashing in the emulator; the check now only counts Leash.
-- Run 46082368567 logged the failing reload: "undefined is not a function" while reading the
-  vault. Likely cause: on Hermes, `Buffer.subarray()` returns a plain Uint8Array, and Anchor's
-  decoder then calls `readUIntLE` on it. Fixed in `mobile/polyfill.js` (subarray returns a
-  Buffer); the app also logs which read fails, with its stack, and CI keeps the source map.
-- Run 46085398018 never reached the app: the emulator's launcher froze ("isn't responding"
-  dialog). The test now hides and dismisses those dialogs.
-- Run **46088305412** (with that fix) was still running at handoff. Check it:
-  `gh run view 46088305412`. Passing = "seen: Vault balance". If not, its log names the step
-  that fails ("Leash refresh failed (...)"), and the artifact has the source map.
+**Run 46088305412 passed** (28 Nov): connect, faucet, create vault on devnet, vault screen with
+50.00 USDC. Real app bugs it found and that are now fixed:
+
+- "Blockhash not found" when the wallet sent: the app now uses a finalized blockhash
+  (`mobile/src/lib/provider.ts`), which every wallet's RPC node knows.
+- Stuck on the setup screen after "Vault created": on Hermes, `Buffer.subarray()` returned a plain
+  Uint8Array, so Anchor could not decode the vault ("undefined is not a function"). Fixed in
+  `mobile/polyfill.js`. The vault screen also no longer waits for every read to succeed
+  (`mobile/src/lib/useLeash.ts`), and a failed read is shown and logged.
+
+Re-run the smoke test after any change to `mobile/`; one run takes about 35 minutes.
 
 ## Left to do
 
