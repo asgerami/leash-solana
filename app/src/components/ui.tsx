@@ -27,7 +27,7 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 export function Logo({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#0f1222" />
+      <rect width="32" height="32" rx="9" className="fill-logo" />
       <circle
         cx="13"
         cy="19"
@@ -95,8 +95,8 @@ export function Card({
 type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#262a3d]",
-  accent: "bg-accent text-white hover:bg-accent-ink",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  accent: "bg-accent text-white hover:bg-accent-hover",
   secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
   danger: "bg-bad text-white hover:bg-bad-ink",

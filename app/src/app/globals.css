@@ -1,12 +1,20 @@
 @import "tailwindcss";
 
 /*
- * Leash design tokens. Light, bank-grade: cool paper, blue-black ink, one cobalt accent.
- * Green / amber / red are reserved for payment status (paid / waiting / blocked) and always
- * come with an icon and a label.
+ * Leash design tokens, in two themes. Dark is the default and matches the Android app; the
+ * header's toggle switches to light (see layout.tsx). Values below are the light theme;
+ * [data-theme="dark"] further down overrides them. Utilities read the variables at runtime,
+ * so every bg-surface, text-ink-2, ... follows the theme.
+ *
+ * Cool surfaces, one cobalt accent. Green / amber / red are reserved for payment status
+ * (paid / waiting / blocked) and always come with an icon and a label.
  */
+
+/* `dark:` utilities follow the toggle, not the operating system. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
-  /* Surfaces and ink */
+  /* Surfaces and ink (ink = text: dark on light, light on dark) */
   --color-paper: #f3f4f6;
   --color-surface: #ffffff;
   --color-sunken: #eceef2;
@@ -16,8 +24,21 @@
   --color-line: #e2e5ea;
   --color-line-strong: #cfd3db;
 
-  /* Brand accent (cobalt) and its light step, used for the spend meter track */
+  /* The main button: ink on light, cobalt on dark (like the app) */
+  --color-primary: #0f1222;
+  --color-primary-hover: #262a3d;
+  --color-on-primary: #ffffff;
+
+  /* A panel that stays dark in both themes (the program box, the closing band) */
+  --color-band: #0f1222;
+  --color-band-line: #22263a;
+
+  /* The square behind the logo mark */
+  --color-logo: #0f1222;
+
+  /* Brand accent (cobalt), its hover, its text shade and its soft step (meter track) */
   --color-accent: #2a3cff;
+  --color-accent-hover: #1a27c9;
   --color-accent-ink: #1a27c9;
   --color-accent-soft: #e4e7ff;
 
@@ -67,6 +88,53 @@
 
 :root {
   color-scheme: light;
+}
+
+/* The dark theme: the Android app's surfaces (its agent console, grown into a whole page). */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-paper: #0a0c14;
+  --color-surface: #121521;
+  --color-sunken: #1b1f30;
+  --color-ink: #f3f4fa;
+  --color-ink-2: #b3b8cc;
+  --color-ink-3: #7d8299;
+  --color-line: #242a40;
+  --color-line-strong: #343b58;
+
+  --color-primary: #5465ff;
+  --color-primary-hover: #6b7aff;
+  --color-on-primary: #ffffff;
+
+  --color-band: #121624;
+  --color-band-line: #262c45;
+
+  --color-logo: #1b1f30;
+
+  /* Cobalt lifted so it reads on dark; text uses the lighter accent-ink */
+  --color-accent: #5465ff;
+  --color-accent-hover: #6b7aff;
+  --color-accent-ink: #aeb6ff;
+  --color-accent-soft: #1b2150;
+
+  --color-good: #34c46a;
+  --color-good-ink: #7be3a3;
+  --color-good-soft: #11291c;
+  --color-warn: #f5b324;
+  --color-warn-ink: #fcd27a;
+  --color-warn-soft: #2a210d;
+  --color-bad: #ef5350;
+  --color-bad-ink: #fca5a5;
+  --color-bad-soft: #2d1417;
+
+  /* The console is the darkest thing on the page */
+  --color-console: #05060c;
+  --color-console-line: #1c2033;
+
+  /* Shadows need more weight on dark to read at all */
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.25);
+  --shadow-lift: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -12px rgb(0 0 0 / 0.6);
 }
 
 body {
@@ -124,10 +192,10 @@ body {
   }
 }
 
-/* Wallet adapter button, restyled to match. */
+/* Wallet adapter button, restyled to match: the main button color of the current theme. */
 .wallet-adapter-button-trigger {
-  background: var(--color-ink) !important;
-  color: white !important;
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
   border-radius: 999px !important;
   height: 2.25rem !important;
   padding: 0 1rem !important;
@@ -146,7 +214,7 @@ body {
 }
 @media (hover: hover) and (pointer: fine) {
   .wallet-adapter-button-trigger:hover {
-    background: #262b45 !important;
+    background: var(--color-primary-hover) !important;
   }
 }
 .wallet-adapter-modal-wrapper {

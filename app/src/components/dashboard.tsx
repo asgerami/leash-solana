@@ -147,7 +147,7 @@ function ApprovalBar({ count }: { count: number }) {
         {count} payment{count === 1 ? "" : "s"} need{count === 1 ? "s" : ""}{" "}
         your approval
       </span>
-      <span className="rounded-full bg-ink px-3 py-1 text-[12px] font-medium text-white">
+      <span className="rounded-full bg-primary px-3 py-1 text-[12px] font-medium text-on-primary">
         Review
       </span>
     </a>

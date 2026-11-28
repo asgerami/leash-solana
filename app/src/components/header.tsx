@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { CLUSTER_LABEL, explorerUrl } from "@/lib/config";
 import { LEASH_PROGRAM_ID } from "@leash/sdk";
+import { ThemeToggle } from "./theme-toggle";
 import { Logo } from "./ui";
 
 // The wallet button reads browser state, so it renders on the client only.
@@ -53,6 +54,7 @@ export function Header() {
           >
             Program ↗
           </a>
+          <ThemeToggle />
           <WalletMultiButton />
         </nav>
       </div>

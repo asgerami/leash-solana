@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Approve your AI agent's payments, set its limits and stop it, from your phone.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f3f4f6",
-    theme_color: "#f3f4f6",
+    background_color: "#0a0c14",
+    theme_color: "#0a0c14",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

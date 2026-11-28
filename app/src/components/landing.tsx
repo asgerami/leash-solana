@@ -121,7 +121,7 @@ export function Landing() {
       </section>
 
       {/* Closing CTA */}
-      <section className="bg-ink text-white">
+      <section className="border-t border-band-line bg-band text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-20 sm:px-6 md:flex-row md:items-center">
           <h2 className="max-w-2xl font-display text-[28px] leading-[1.1] sm:text-[36px]">
             A compromised agent can only do what the chain allows.
@@ -158,7 +158,7 @@ function TrustDiagram() {
         </div>
       </Card>
       <Connector />
-      <div className="rounded-2xl bg-ink p-5 text-white shadow-lift sm:p-6">
+      <div className="rounded-2xl border border-band-line bg-band p-5 text-white shadow-lift sm:p-6">
         <div className="text-[15px] font-semibold">Leash program on Solana</div>
         <ul className="mt-4 space-y-2">
           {checks.map((c) => (
@@ -171,7 +171,7 @@ function TrustDiagram() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 border-t border-console-line pt-4 text-[13px] text-zinc-400">
+        <p className="mt-4 border-t border-band-line pt-4 text-[13px] text-zinc-400">
           If any check fails, the whole transaction fails. No funds move, and
           the attempt is recorded with its error code.
         </p>
