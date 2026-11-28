@@ -127,7 +127,11 @@ alerts for it are simply skipped; nothing else breaks.
 
 How it works: Helius calls `/api/webhooks/helius` for every Leash transaction; the server finds
 `PaymentPending` events and pushes an alert to the devices the vault's owner signed up (with a
-wallet signature) from the dashboard or the app. Sign-ups are kept in Supabase.
+wallet signature) from the dashboard or the app. Sign-ups are kept in Supabase. The hosted demo
+agent also sends the alert itself right after it asks, so the dashboard demo doesn't depend on
+the webhook (on devnet it can be slow or not fire). Both use the same notification tag, so a
+device shows each payment's alert once. Agents you run yourself (`yarn agent`) rely on the
+webhook.
 
 | Piece | Where | What to set |
 | --- | --- | --- |
