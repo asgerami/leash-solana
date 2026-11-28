@@ -4,7 +4,18 @@
 
 import { useEffect, useState } from "react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { ArrowRight, CircleCheck } from "lucide-react";
+import {
+  ArrowRight,
+  CircleCheck,
+  CircleDollarSign,
+  Globe,
+  Link2,
+  LucideIcon,
+  Receipt,
+  Smartphone,
+  UserCheck,
+  Vault,
+} from "lucide-react";
 import { AgentConsole, ConsoleLine } from "./agent-console";
 import { Button, Card, StatusPill } from "./ui";
 
@@ -60,10 +71,10 @@ export function Landing() {
             Keep it on a leash.
           </h1>
           <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-ink-2">
-            Leash holds USDC in a vault your agent can spend from, but only
-            within the rules you set: caps, allowed merchants, approvals and a
-            kill switch. A Solana program enforces them, not a server, so even a
-            compromised agent can&apos;t overspend.
+            Leash holds USDC in a non-custodial vault your agent can spend
+            from, but only within the rules you set: caps, allowed merchants,
+            approvals and a kill switch. A Solana program enforces them, not a
+            server, so even a compromised agent can&apos;t overspend.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button size="lg" onClick={connect}>
@@ -87,6 +98,9 @@ export function Landing() {
           className="animate-hero min-h-[420px] [animation-delay:120ms] sm:min-h-[460px]"
         />
       </section>
+
+      {/* What Leash is built on, in the words the agent-payments world uses */}
+      <BuiltOn />
 
       {/* How it works */}
       <section
@@ -132,6 +146,72 @@ export function Landing() {
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * The standards and pieces Leash uses, each one true of the code: the demo merchant speaks
+ * HTTP 402 Payment Required (x402-style, not the full x402 protocol yet), funds sit in a
+ * program-owned vault, approvals work through Blinks and Mobile Wallet Adapter, and the hosted
+ * agent reads the web through Firecrawl.
+ */
+const BUILT_ON: { icon: LucideIcon; label: string; detail: string }[] = [
+  {
+    icon: Receipt,
+    label: "x402-style payments",
+    detail: "Merchants answer HTTP 402 Payment Required; the agent pays per request",
+  },
+  {
+    icon: CircleDollarSign,
+    label: "USDC on Solana",
+    detail: "Stablecoin payments that settle in under a second",
+  },
+  {
+    icon: Vault,
+    label: "Non-custodial PDA vault",
+    detail: "Only the program moves funds; no server holds keys or money",
+  },
+  {
+    icon: UserCheck,
+    label: "Human-in-the-loop",
+    detail: "Bigger payments wait for the owner's approval",
+  },
+  {
+    icon: Link2,
+    label: "Solana Actions & Blinks",
+    detail: "Approve or reject from any wallet with a link",
+  },
+  {
+    icon: Smartphone,
+    label: "Mobile Wallet Adapter",
+    detail: "Approve from an Android phone or Seeker, with push alerts",
+  },
+  {
+    icon: Globe,
+    label: "Firecrawl",
+    detail: "The agent reads real web pages, prompt injections included",
+  },
+];
+
+function BuiltOn() {
+  return (
+    <section className="border-t border-line">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <ul className="flex flex-wrap gap-2">
+          {BUILT_ON.map(({ icon: Icon, label, detail }) => (
+            <li
+              key={label}
+              title={detail}
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-[13px] font-medium text-ink"
+            >
+              <Icon className="h-4 w-4 text-accent-ink" aria-hidden />
+              {label}
+              <span className="sr-only">: {detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 

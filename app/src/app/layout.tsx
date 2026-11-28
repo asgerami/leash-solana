@@ -21,7 +21,20 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Leash: on-chain spending limits for AI agents",
   description:
-    "Give your AI agent a wallet and keep it on a leash. Spending limits, allowlists, approvals and a kill switch, enforced by a Solana program.",
+    "Give your AI agent a wallet and keep it on a leash. x402-style agent payments in USDC from a non-custodial vault, with spending limits, allowlists, human approvals and a kill switch enforced by a Solana program.",
+  keywords: [
+    "AI agent wallet",
+    "agentic payments",
+    "x402",
+    "HTTP 402",
+    "USDC",
+    "Solana",
+    "spending limits",
+    "non-custodial",
+    "Solana Actions",
+    "Blinks",
+    "Mobile Wallet Adapter",
+  ],
 };
 
 // Matches the dark page background, so the phone's status bar blends in. The theme script
