@@ -15,7 +15,7 @@
 [![Android](https://img.shields.io/badge/Android-APK-34c46a.svg)](https://github.com/asgerami/leash-solana/releases/latest)
 
 **[Live demo](https://leash-solana.vercel.app)** ·
-**[Demo video](#demo)** ·
+**[Demo video](https://youtu.be/IDqv_jlrxds)** ·
 **[Android APK](https://github.com/asgerami/leash-solana/releases/latest)** ·
 **[Program on Explorer](https://explorer.solana.com/address/9cE4v8oa5thtwMqUBs2GQ8kjaG971BnyTYGyH5pkSeG9?cluster=devnet)** ·
 **[Spec](SPEC.md)** ·
@@ -68,7 +68,9 @@ Leash moves the limits on-chain.
 
 ## Demo
 
-**Demo video (under 3 minutes):** _link added at submission_
+**Demo video (2:45):** [youtu.be/IDqv_jlrxds](https://youtu.be/IDqv_jlrxds)
+
+[![Leash demo video: a prompt-injected agent is blocked on-chain](https://img.youtube.com/vi/IDqv_jlrxds/maxresdefault.jpg)](https://youtu.be/IDqv_jlrxds)
 
 **Try it yourself in two minutes** (no install, devnet, free test funds):
 
@@ -166,7 +168,7 @@ sequenceDiagram
 
 The owner keeps full control: rules, allowlist, approvals, pause, key rotation and withdraw
 (withdrawing works even while paused). Every instruction, check, error and event is documented
-in [`SPEC.md`](SPEC.md). Every attack we considered, what stops it and the test that proves it
+in [`SPEC.md`](SPEC.md). Every attack considered, what stops it and the test that proves it
 are in [`SECURITY.md`](SECURITY.md).
 
 ## Why Solana
@@ -254,9 +256,10 @@ then `npx expo run:android`. Details in [`DEMO.md`](DEMO.md#android-app).
 - Several agents per owner, each with its own rules
 - A Solana dApp Store release of the Android app
 
-## Team
+## Author
 
-Built for the **Dev3Pack Hackathon 2026** at the Addis Ababa Build Station, Ethiopia.
+Built solo by Amir ([github.com/asgerami](https://github.com/asgerami)) for the **Dev3Pack
+Hackathon 2026** at the Addis Ababa Build Station, Ethiopia.
 
 ## License
 
