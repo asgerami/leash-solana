@@ -38,8 +38,17 @@ export function approvalRequests(payload: unknown): ApprovalRequest[] {
       for (const event of parser.parseLogs(logs)) {
         // Anchor names events like the Rust struct (PaymentPending); compare case-insensitively.
         if (event.name.toLowerCase() !== "paymentpending") continue;
-        const d = event.data as Omit<ApprovalRequest, "signature">;
-        found.push({ signature: tx.transaction?.signatures?.[0] ?? "", ...d });
+        // The decoder keeps the IDL's field names, so the id arrives as `payment_id`. Map each
+        // field by hand (accepting both spellings) instead of spreading the raw object.
+        const d = event.data as Record<string, unknown>;
+        found.push({
+          signature: tx.transaction?.signatures?.[0] ?? "",
+          vault: d.vault as PublicKey,
+          paymentId: (d.paymentId ?? d.payment_id) as BN,
+          merchant: d.merchant as PublicKey,
+          amount: d.amount as BN,
+          memo: typeof d.memo === "string" ? d.memo : "",
+        });
       }
     } catch {
       // Logs that aren't a normal program run (or not ours): nothing to alert about.
